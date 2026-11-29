@@ -1,4 +1,3 @@
-import { SessionUser } from "@/src/shared/api/types/types";
 import {
   Avatar,
   AvatarFallback,
@@ -6,8 +5,14 @@ import {
 } from "@/src/shared/components/ui/avatar";
 import { AvatarProps } from "radix-ui/avatar";
 
+// * only what the avatar needs, so any user-like object fits (session, review author...)
+interface AvatarUser {
+  username: string;
+  avatarUrl?: string | null;
+}
+
 interface UserAvatarProps extends AvatarProps {
-  userData: SessionUser;
+  userData: AvatarUser;
   className?: string;
   size?: "default" | "sm" | "lg";
 }
@@ -21,7 +26,7 @@ export function UserAvatar({
   return (
     <Avatar className={className} size={size} {...props}>
       <AvatarImage
-        src={userData.avatarUrl}
+        src={userData.avatarUrl ?? undefined}
         alt={`${userData.username} avatar`}
       />
       <AvatarFallback className="w-full h-full">

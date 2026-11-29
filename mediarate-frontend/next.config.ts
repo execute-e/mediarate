@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
         port: backendUrl.port,
         pathname: "/uploads/**",
       },
+      {
+        protocol: "https",
+        hostname: "image.tmdb.org",
+        pathname: "/t/p/**",
+      },
     ],
   },
 };

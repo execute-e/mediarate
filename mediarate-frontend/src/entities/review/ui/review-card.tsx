@@ -1,0 +1,63 @@
+import { Typography } from "@/src/shared/components/typography";
+import { ROUTES } from "@/src/shared/const/routes";
+import { cn } from "cn";
+import Link from "next/link";
+import { ReactNode } from "react";
+import { REVIEW_RATING_MAX } from "../const/review-const";
+import { formatReviewDate, isReviewEdited } from "../lib/format";
+import { Review } from "../model/types";
+
+interface ReviewCardProps {
+  review: Review;
+  // * a slot, because entities can't import each other (UserAvatar lives in entities/user)
+  avatar?: ReactNode;
+  actions?: ReactNode;
+  className?: string;
+}
+
+export function ReviewCard({
+  review,
+  avatar,
+  actions,
+  className,
+}: ReviewCardProps) {
+  const { user } = review;
+
+  return (
+    <article
+      className={cn("flex flex-col gap-3 rounded-lg border p-4", className)}
+    >
+      <header className="flex items-center gap-3">
+        {avatar}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <Link
+            href={ROUTES.profile(user.username)}
+            className="truncate text-sm font-medium hover:underline"
+          >
+            {user.displayName}
+          </Link>
+          <span className="text-xs text-muted-foreground">
+            {formatReviewDate(review.createdAt)}
+            {isReviewEdited(review) && " · edited"}
+          </span>
+        </div>
+        <span className="shrink-0 font-semibold">
+          ★ {review.rating}
+          <span className="text-xs font-normal text-muted-foreground">
+            /{REVIEW_RATING_MAX}
+          </span>
+        </span>
+      </header>
+
+      {review.title && <Typography variant={"h4"}>{review.title}</Typography>}
+
+      {review.content && (
+        <Typography variant={"p"} className="whitespace-pre-line break-words">
+          {review.content}
+        </Typography>
+      )}
+
+      {actions && <footer className="flex gap-2">{actions}</footer>}
+    </article>
+  );
+}

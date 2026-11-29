@@ -1,0 +1,73 @@
+import { Auth } from '@/shared/decorators/auth.decorator';
+import { REVIEW_WRITE_THROTTLE } from '@/shared/const/throttle.const';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Put,
+  Query,
+  Req,
+} from '@nestjs/common';
+import { ApiNoContentResponse, ApiOkResponse } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
+import { Request } from 'express';
+import { GetReviewsQuery } from './dto/request/get-reviews.dto';
+import { UpsertReviewDto } from './dto/request/upsert-review.dto';
+import {
+  MyReviewResponseDto,
+  ReviewListResponseDto,
+  ReviewResponseDto,
+} from './dto/response/review-response.dto';
+import { ReviewService } from './review.service';
+
+@Controller('media/:mediaId/reviews')
+export class ReviewController {
+  public constructor(private readonly reviewService: ReviewService) {}
+
+  @Get()
+  @ApiOkResponse({ type: ReviewListResponseDto })
+  public async getList(
+    @Param('mediaId') mediaId: string,
+    @Query() query: GetReviewsQuery,
+  ): Promise<ReviewListResponseDto> {
+    return this.reviewService.getListByMedia(mediaId, query);
+  }
+
+  @Auth()
+  @Get('me')
+  @ApiOkResponse({ type: MyReviewResponseDto })
+  public async getMine(
+    @Req() req: Request,
+    @Param('mediaId') mediaId: string,
+  ): Promise<MyReviewResponseDto> {
+    return this.reviewService.getMine(req.user.userId, mediaId);
+  }
+
+  @Auth()
+  @Throttle(REVIEW_WRITE_THROTTLE)
+  @Put('me')
+  @ApiOkResponse({ type: ReviewResponseDto })
+  public async upsertMine(
+    @Req() req: Request,
+    @Param('mediaId') mediaId: string,
+    @Body() body: UpsertReviewDto,
+  ): Promise<ReviewResponseDto> {
+    return this.reviewService.upsertMine(req.user.userId, mediaId, body);
+  }
+
+  @Auth()
+  @Throttle(REVIEW_WRITE_THROTTLE)
+  @Delete('me')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
+  public async deleteMine(
+    @Req() req: Request,
+    @Param('mediaId') mediaId: string,
+  ): Promise<void> {
+    await this.reviewService.deleteMine(req.user.userId, mediaId);
+  }
+}

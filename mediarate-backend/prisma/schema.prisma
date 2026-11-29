@@ -18,11 +18,12 @@ model User {
   username      String         @unique
   displayName   String
   password      String
-  role          UserRole
+  role          UserRole @default(USER)
   refreshTokens RefreshToken[]
   reviews       Review[]
   avatarUrl     String?
   bannerUrl     String?
+  suggestedMedia Media[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -32,10 +33,12 @@ model RefreshToken {
   id        String    @id @default(uuid())
   token     String    @unique
   userId    String
-  user      User      @relation(fields: [userId], references: [id])
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt DateTime
   createdAt DateTime  @default(now())
   revokedAt DateTime?
+
+  @@index([userId])
 }
 
 enum UserRole {
@@ -45,33 +48,52 @@ enum UserRole {
 
 model Review {
   id      String @id @default(cuid())
-  title   String
-  content String @db.Text
+  title   String?
+  content String?
   rating  Int
 
   userId String
-  user   User   @relation(fields: [userId], references: [id])
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   mediaId String
-  media   Media  @relation(fields: [mediaId], references: [id])
+  media   Media  @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, mediaId])
+  @@index([mediaId, createdAt])
 }
 
 model Media {
   id          String   @id @default(cuid())
   title       String
-  overview    String
-  posterPath  String
-  releaseDate DateTime
-  rating      Int
+  description String?
+  imageUrl    String?
+  releaseDate DateTime? @db.Date
 
   type MediaType
 
   platform   MediaPlatform
   externalId String
+  externalRating   Float?
 
-  rewiews Review[]
+  reviews Review[]
+  ratingSum Int @default(0)
+  ratingCount Int @default(0)
+  averageRating Float?
 
-  @@unique([platform, externalId])
+  suggestedById String?
+  suggestedBy User? @relation(fields: [suggestedById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([platform, type, externalId])
+  @@index([type, externalRating])
+  @@index([type, averageRating])
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([suggestedById])
 }
 
 enum MediaType {

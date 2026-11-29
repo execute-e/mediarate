@@ -9,3 +9,14 @@ export const REGISTER_THROTTLE = { default: { ttl: hours(1), limit: 5 } };
 export const IMAGE_UPLOAD_THROTTLE = {
   default: { ttl: minutes(1), limit: 10 },
 };
+
+// * every request hits TMDB and spends our api quota
+export const EXTERNAL_SEARCH_THROTTLE = {
+  default: { ttl: minutes(1), limit: 30 },
+};
+
+export const SUGGEST_MEDIA_THROTTLE = { default: { ttl: hours(1), limit: 20 } };
+
+export const REVIEW_WRITE_THROTTLE = {
+  default: { ttl: minutes(1), limit: 20 },
+};

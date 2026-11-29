@@ -15,3 +15,11 @@ export function isRecordNotFound(
     e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2025'
   );
 }
+
+export function isForeignKeyViolation(
+  e: unknown,
+): e is Prisma.PrismaClientKnownRequestError {
+  return (
+    e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2003'
+  );
+}

@@ -3,7 +3,6 @@
 import { SessionUser } from "@/src/entities/session";
 import { UserAvatar } from "@/src/entities/user";
 import { useLogout } from "@/src/features/logout";
-import { Button } from "@/src/shared/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/src/shared/components/ui/dropdown-menu";
 import { ROUTES } from "@/src/shared/const/routes";
-import { redirect } from "next/navigation";
+import Link from "next/link";
 
 interface UserDropdownProps {
   user: SessionUser;
@@ -28,23 +27,11 @@ export function UserDropdown({ user }: UserDropdownProps) {
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuGroup>
-          <DropdownMenuItem>
-            <Button
-              variant={"ghost"}
-              onClick={() => redirect(ROUTES.profile(user.username))}
-              disabled={isPending}
-            >
-              Profile
-            </Button>
+          <DropdownMenuItem asChild>
+            <Link href={ROUTES.profile(user.username)}>Profile</Link>
           </DropdownMenuItem>
-          <DropdownMenuItem>
-            <Button
-              variant={"ghost"}
-              onClick={() => logout()}
-              disabled={isPending}
-            >
-              Log out
-            </Button>
+          <DropdownMenuItem onSelect={() => logout()} disabled={isPending}>
+            Log out
           </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>

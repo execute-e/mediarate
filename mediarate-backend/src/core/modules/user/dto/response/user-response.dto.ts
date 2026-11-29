@@ -15,8 +15,8 @@ export class UserResponseDto {
 
 export class UserReviewResponseDto {
   @ApiProperty() id: string;
-  @ApiProperty() title: string;
-  @ApiProperty() content: string;
+  @ApiProperty({ type: String, nullable: true }) title: string | null;
+  @ApiProperty({ type: String, nullable: true }) content: string | null;
   @ApiProperty() rating: number;
   @ApiProperty() userId: string;
   @ApiProperty() mediaId: string;

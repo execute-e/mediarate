@@ -15,7 +15,7 @@ export class MediaRepository {
         title: { contains: title, mode: 'insensitive' },
       },
       select: MEDIA_PUBLIC_SELECT,
-      orderBy: { averageRating: { sort: 'desc', nulls: 'last' } },
+      orderBy: [...MEDIA_SORT_ORDER_BY.rating, { id: 'asc' }],
       take: 10,
     });
   }
@@ -70,7 +70,7 @@ export class MediaRepository {
       this.prisma.media.findMany({
         where,
         select: MEDIA_PUBLIC_SELECT,
-        orderBy: [MEDIA_SORT_ORDER_BY[sort], { id: 'asc' }],
+        orderBy: [...MEDIA_SORT_ORDER_BY[sort], { id: 'asc' }],
         skip: (page - 1) * limit,
         take: limit,
       }),

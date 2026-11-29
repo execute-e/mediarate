@@ -6,6 +6,7 @@ import {
   MyReview,
   Review,
   ReviewList,
+  ReviewWithMedia,
   UpsertReviewBody,
 } from "../model/types";
 
@@ -20,6 +21,11 @@ export const ReviewApi = {
       initialPageParam: 1,
       getNextPageParam: (lastPage) =>
         lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
+    }),
+  latestQueryOptions: (limit: number) =>
+    queryOptions({
+      queryKey: [ReviewApi.baseKey, "latest", limit],
+      queryFn: () => getLatestReviews(limit),
     }),
   myReviewQueryOptions: (mediaId: string) =>
     queryOptions({
@@ -44,4 +50,8 @@ export async function upsertMyReview(mediaId: string, body: UpsertReviewBody) {
 
 export async function deleteMyReview(mediaId: string) {
   return nestApi.delete<void>(BACKEND_ROUTES.myReview(mediaId));
+}
+
+export async function getLatestReviews(limit: number) {
+  return nestApi.get<ReviewWithMedia[]>(BACKEND_ROUTES.latestReviews(limit));
 }

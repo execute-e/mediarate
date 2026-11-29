@@ -1,3 +1,4 @@
+import { MediaType } from '@/generated/prisma/enums';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ReviewAuthorDto {
@@ -29,4 +30,15 @@ export class ReviewListResponseDto {
 export class MyReviewResponseDto {
   @ApiProperty({ type: ReviewResponseDto, nullable: true })
   review: ReviewResponseDto | null;
+}
+
+export class ReviewMediaDto {
+  @ApiProperty() id: string;
+  @ApiProperty() title: string;
+  @ApiProperty({ type: String, nullable: true }) imageUrl: string | null;
+  @ApiProperty({ enum: MediaType }) type: MediaType;
+}
+
+export class ReviewWithMediaResponseDto extends ReviewResponseDto {
+  @ApiProperty({ type: ReviewMediaDto }) media: ReviewMediaDto;
 }

@@ -15,3 +15,11 @@ export const REVIEW_PUBLIC_SELECT = {
   updatedAt: true,
   user: { select: { username: true, displayName: true, avatarUrl: true } },
 } as const satisfies Prisma.ReviewSelect;
+
+export const REVIEW_WITH_MEDIA_SELECT = {
+  ...REVIEW_PUBLIC_SELECT,
+  media: { select: { id: true, title: true, imageUrl: true, type: true } },
+} as const satisfies Prisma.ReviewSelect;
+
+export const LATEST_REVIEWS_DEFAULT_LIMIT = 6;
+export const LATEST_REVIEWS_MAX_LIMIT = 20;

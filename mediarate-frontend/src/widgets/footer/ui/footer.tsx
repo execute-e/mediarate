@@ -1,7 +1,28 @@
+import { ROUTES } from "@/src/shared/const/routes";
+import Link from "next/link";
+
 export function Footer() {
   return (
-    <footer className="w-full h-30 bg-sidebar-accent border-t-sidebar-border border-t">
-      <div className="max-w-370 mx-auto px-10 h-full"></div>
+    <footer className="mt-16 w-full border-t bg-sidebar">
+      <div className="mx-auto flex max-w-370 flex-col gap-2 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-10">
+        <Link href={ROUTES.home()} className="font-semibold text-foreground">
+          Mediarate
+        </Link>
+        {/* * TMDB's terms require crediting them when using their API */}
+        <p>
+          Movie and TV data from{" "}
+          <a
+            href="https://www.themoviedb.org"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-4 hover:text-foreground"
+          >
+            TMDB
+          </a>
+          . This product uses the TMDB API but is not endorsed or certified by
+          TMDB.
+        </p>
+      </div>
     </footer>
   );
 }

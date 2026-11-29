@@ -15,14 +15,14 @@ import {
 import { ApiNoContentResponse, ApiOkResponse } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Request } from 'express';
-import { GetReviewsQuery } from './dto/request/get-reviews.dto';
-import { UpsertReviewDto } from './dto/request/upsert-review.dto';
+import { GetReviewsQuery } from '../dto/request/get-reviews.dto';
+import { UpsertReviewDto } from '../dto/request/upsert-review.dto';
 import {
   MyReviewResponseDto,
   ReviewListResponseDto,
   ReviewResponseDto,
-} from './dto/response/review-response.dto';
-import { ReviewService } from './review.service';
+} from '../dto/response/review-response.dto';
+import { ReviewService } from '../review.service';
 
 @Controller('media/:mediaId/reviews')
 export class ReviewController {

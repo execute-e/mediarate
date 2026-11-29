@@ -82,6 +82,7 @@ model Media {
   ratingSum Int @default(0)
   ratingCount Int @default(0)
   averageRating Float?
+  rankScore     Float?
 
   suggestedById String?
   suggestedBy User? @relation(fields: [suggestedById], references: [id], onDelete: SetNull)

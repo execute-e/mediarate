@@ -25,12 +25,19 @@ export type MediaSort = (typeof MEDIA_SORT)[number];
 
 export const DEFAULT_MEDIA_SORT: MediaSort = 'rating';
 
+// * "rating" uses the bayesian rankScore (see the media_rank_score sql function),
+// * unrated media (rankScore NULL) fall back to the TMDB rating
+const BY_RANK_SCORE = [
+  { rankScore: { sort: 'desc', nulls: 'last' } },
+  { externalRating: { sort: 'desc', nulls: 'last' } },
+] as const satisfies Prisma.MediaOrderByWithRelationInput[];
+
 export const MEDIA_SORT_ORDER_BY = {
-  rating: { averageRating: { sort: 'desc', nulls: 'last' } },
-  externalRating: { externalRating: { sort: 'desc', nulls: 'last' } },
-  newest: { createdAt: 'desc' },
-  releaseDate: { releaseDate: { sort: 'desc', nulls: 'last' } },
-} as const satisfies Record<MediaSort, Prisma.MediaOrderByWithRelationInput>;
+  rating: BY_RANK_SCORE,
+  externalRating: [{ externalRating: { sort: 'desc', nulls: 'last' } }],
+  newest: [{ createdAt: 'desc' }],
+  releaseDate: [{ releaseDate: { sort: 'desc', nulls: 'last' } }],
+} as const satisfies Record<MediaSort, Prisma.MediaOrderByWithRelationInput[]>;
 
 export const MEDIA_YEAR_MIN = 1870;
 export const MEDIA_YEAR_MAX = new Date().getFullYear() + 10;

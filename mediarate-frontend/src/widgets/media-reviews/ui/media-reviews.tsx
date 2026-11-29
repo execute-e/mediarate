@@ -1,0 +1,76 @@
+"use client";
+
+import { ReviewCard, useMediaReviews } from "@/src/entities/review";
+import { useSession } from "@/src/entities/session";
+import { UserAvatar } from "@/src/entities/user";
+import { MyReview } from "@/src/features/review-media";
+import { Typography } from "@/src/shared/components/typography";
+import { Button } from "@/src/shared/components/ui/button";
+import { Skeleton } from "@/src/shared/components/ui/skeleton";
+import { capitalize } from "@/src/shared/lib/utils/string-utils";
+
+interface MediaReviewsProps {
+  mediaId: string;
+}
+
+export function MediaReviews({ mediaId }: MediaReviewsProps) {
+  const session = useSession();
+  const {
+    reviews,
+    isLoading,
+    error,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+  } = useMediaReviews(mediaId);
+
+  // * my own review is already shown above in MyReview
+  const otherReviews = reviews?.filter(
+    (review) => review.user.username !== session?.username,
+  );
+
+  return (
+    <section className="mt-4 flex max-w-3xl flex-col gap-6">
+      <div className="flex flex-col gap-3">
+        <Typography variant={"h3"}>Your review</Typography>
+        <MyReview mediaId={mediaId} />
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <Typography variant={"h3"}>Reviews</Typography>
+
+        {isLoading && <Skeleton className="h-32 w-full" />}
+
+        {error && (
+          <Typography variant={"p"} className="text-destructive">
+            {capitalize(error.message)}
+          </Typography>
+        )}
+
+        {otherReviews &&
+          (otherReviews.length > 0 ? (
+            otherReviews.map((review) => (
+              <ReviewCard
+                key={review.id}
+                review={review}
+                avatar={<UserAvatar userData={review.user} />}
+              />
+            ))
+          ) : (
+            <Typography variant={"muted"}>No written reviews yet</Typography>
+          ))}
+
+        {hasNextPage && (
+          <Button
+            variant="outline"
+            className="self-center"
+            onClick={() => fetchNextPage()}
+            disabled={isFetchingNextPage}
+          >
+            {isFetchingNextPage ? "Loading..." : "Show more"}
+          </Button>
+        )}
+      </div>
+    </section>
+  );
+}

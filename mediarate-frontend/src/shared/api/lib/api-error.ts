@@ -2,6 +2,8 @@ export interface ApiErrorShape {
   statusCode: number;
   message: string | string[];
   error: string;
+  // * some endpoints send extra fields, e.g. mediaId on 409
+  [key: string]: unknown;
 }
 
 export class ApiError extends Error {

@@ -58,6 +58,7 @@ pnpm prisma:generate
 docker compose up -d
 pnpm prisma:migrate:dev
 docker compose stop
+cp .env.development.local.example .env.development.local # add your tmdb api key here
 pnpm dev
 ```
 
@@ -66,7 +67,6 @@ pnpm dev
 ```bash
 cd ../mediarate-frontend
 pnpm install
-cp .env.development.local.example .env.development.local # add your tmdb api key here
 pnpm gen:api-types # with running backend
 pnpm dev
 ```

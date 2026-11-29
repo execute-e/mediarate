@@ -9,4 +9,7 @@ export const ROUTES = {
 
   auth: () => "/auth",
   profile: (username: string) => `/user/${username}`,
+  discover: () => "/discover",
+  discoverByType: (type: string) => `/discover/${type}`,
+  media: (id: string) => `/media/${id}`,
 };

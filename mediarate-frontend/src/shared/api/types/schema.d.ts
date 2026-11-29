@@ -33,7 +33,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        patch: operations["UserController_updateProfile_v1"];
         trace?: never;
     };
     "/api/v1/user/profile/{username}": {
@@ -148,14 +148,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MediaController_getList_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/media/search-by-title": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MediaController_searchMediaByTitle_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/media/search-missing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MediaController_searchMissingMedia_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/media/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MediaController_getById_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/media/missing-media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MediaController_suggest_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/media/{mediaId}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReviewController_getList_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/media/{mediaId}/reviews/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReviewController_getMine_v1"];
+        put: operations["ReviewController_upsertMine_v1"];
+        post?: never;
+        delete: operations["ReviewController_deleteMine_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         UserReviewResponseDto: {
             id: string;
-            title: string;
-            content: string;
+            title: string | null;
+            content: string | null;
             rating: number;
             userId: string;
             mediaId: string;
@@ -184,6 +296,7 @@ export interface components {
             role: "ADMIN" | "USER";
             refreshTokens: components["schemas"]["UserSessionResponseDto"][];
         };
+        UpdateUserDto: Record<string, never>;
         UserPublicProfileResponseDto: {
             id: string;
             username: string;
@@ -225,6 +338,81 @@ export interface components {
         LoginDto: {
             username: string;
             password: string;
+        };
+        MediaResponseDto: {
+            id: string;
+            title: string;
+            description: string | null;
+            imageUrl: string | null;
+            /** Format: date-time */
+            releaseDate: string | null;
+            /** @enum {string} */
+            type: "MOVIE" | "TV";
+            /** @enum {string} */
+            platform: "TMDB";
+            externalId: string;
+            externalRating: number | null;
+            averageRating: number | null;
+            ratingCount: number;
+        };
+        MediaListResponseDto: {
+            items: components["schemas"]["MediaResponseDto"][];
+            total: number;
+            page: number;
+            limit: number;
+            totalPages: number;
+        };
+        ExternalMediaResponseDto: {
+            externalId: string;
+            /** @enum {string} */
+            type: "MOVIE" | "TV";
+            /** @enum {string} */
+            platform: "TMDB";
+            title: string;
+            description: string | null;
+            imageUrl: string | null;
+            /** Format: date-time */
+            releaseDate: string | null;
+            externalRating: number | null;
+        };
+        SuggestMediaDto: {
+            externalId: string;
+            /** @enum {string} */
+            platform: "TMDB";
+            /** @enum {string} */
+            type: "MOVIE" | "TV";
+        };
+        ReviewAuthorDto: {
+            username: string;
+            displayName: string;
+            avatarUrl: string | null;
+        };
+        ReviewResponseDto: {
+            id: string;
+            rating: number;
+            title: string | null;
+            content: string | null;
+            mediaId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            user: components["schemas"]["ReviewAuthorDto"];
+        };
+        ReviewListResponseDto: {
+            items: components["schemas"]["ReviewResponseDto"][];
+            total: number;
+            page: number;
+            limit: number;
+            totalPages: number;
+        };
+        MyReviewResponseDto: {
+            review: components["schemas"]["ReviewResponseDto"] | null;
+        };
+        UpsertReviewDto: {
+            rating: number;
+            title?: string;
+            content?: string;
         };
     };
     responses: never;
@@ -269,6 +457,27 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["UserPrivateProfileResponseDto"];
                 };
+            };
+        };
+    };
+    UserController_updateProfile_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateUserDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -419,6 +628,210 @@ export interface operations {
                         accessToken?: string;
                     };
                 };
+            };
+        };
+    };
+    MediaController_getList_v1: {
+        parameters: {
+            query: {
+                page?: number;
+                limit?: number;
+                type: "MOVIE" | "TV";
+                sort?: "rating" | "externalRating" | "newest" | "releaseDate";
+                search?: string;
+                yearFrom?: number;
+                yearTo?: number;
+                minRating?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaListResponseDto"];
+                };
+            };
+        };
+    };
+    MediaController_searchMediaByTitle_v1: {
+        parameters: {
+            query: {
+                searchQuery: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaResponseDto"][];
+                };
+            };
+        };
+    };
+    MediaController_searchMissingMedia_v1: {
+        parameters: {
+            query: {
+                searchQuery: string;
+                type: "MOVIE" | "TV";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExternalMediaResponseDto"][];
+                };
+            };
+        };
+    };
+    MediaController_getById_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaResponseDto"];
+                };
+            };
+        };
+    };
+    MediaController_suggest_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuggestMediaDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaResponseDto"];
+                };
+            };
+        };
+    };
+    ReviewController_getList_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                mediaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewListResponseDto"];
+                };
+            };
+        };
+    };
+    ReviewController_getMine_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mediaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyReviewResponseDto"];
+                };
+            };
+        };
+    };
+    ReviewController_upsertMine_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mediaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpsertReviewDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewResponseDto"];
+                };
+            };
+        };
+    };
+    ReviewController_deleteMine_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mediaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

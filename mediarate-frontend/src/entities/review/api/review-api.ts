@@ -1,0 +1,47 @@
+import { nestApi } from "@/src/shared/api/instances/nest-api";
+import { BACKEND_ROUTES } from "@/src/shared/const/backend-routes";
+import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+import { REVIEWS_PAGE_SIZE } from "../const/review-const";
+import {
+  MyReview,
+  Review,
+  ReviewList,
+  UpsertReviewBody,
+} from "../model/types";
+
+export const ReviewApi = {
+  baseKey: "review",
+  // * everything about one media's reviews lives under [review, mediaId]
+  mediaKey: (mediaId: string) => [ReviewApi.baseKey, mediaId] as const,
+  listInfiniteQueryOptions: (mediaId: string) =>
+    infiniteQueryOptions({
+      queryKey: [...ReviewApi.mediaKey(mediaId), "list"],
+      queryFn: ({ pageParam }) => getMediaReviews(mediaId, pageParam),
+      initialPageParam: 1,
+      getNextPageParam: (lastPage) =>
+        lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
+    }),
+  myReviewQueryOptions: (mediaId: string) =>
+    queryOptions({
+      queryKey: [...ReviewApi.mediaKey(mediaId), "me"],
+      queryFn: () => getMyReview(mediaId),
+    }),
+};
+
+export async function getMediaReviews(mediaId: string, page: number) {
+  return nestApi.get<ReviewList>(
+    BACKEND_ROUTES.mediaReviews(mediaId, { page, limit: REVIEWS_PAGE_SIZE }),
+  );
+}
+
+export async function getMyReview(mediaId: string) {
+  return nestApi.get<MyReview>(BACKEND_ROUTES.myReview(mediaId));
+}
+
+export async function upsertMyReview(mediaId: string, body: UpsertReviewBody) {
+  return nestApi.put<Review>(BACKEND_ROUTES.myReview(mediaId), { json: body });
+}
+
+export async function deleteMyReview(mediaId: string) {
+  return nestApi.delete<void>(BACKEND_ROUTES.myReview(mediaId));
+}

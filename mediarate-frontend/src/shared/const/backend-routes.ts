@@ -1,3 +1,5 @@
+import { toSearchParams } from "../lib/utils/url-utils";
+
 export const BACKEND_ROUTES = {
   // * auth
   register: () => "auth/register",
@@ -11,4 +13,19 @@ export const BACKEND_ROUTES = {
   profile: (username: string) => `user/profile/${username}`,
   updateAvatar: () => "user/avatar",
   updateBanner: () => "user/banner",
+
+  // * media
+  searchMediaByTitle: (searchQuery: string) =>
+    `media/search-by-title?${new URLSearchParams({ searchQuery })}`,
+  mediaList: (query: Parameters<typeof toSearchParams>[0]) =>
+    `media?${toSearchParams(query)}`,
+  mediaById: (id: string) => `media/${id}`,
+  searchMissingMedia: (query: { type: string; searchQuery: string }) =>
+    `media/search-missing?${new URLSearchParams(query)}`,
+  suggestMedia: () => "media/missing-media",
+
+  // * review
+  mediaReviews: (mediaId: string, query: Parameters<typeof toSearchParams>[0]) =>
+    `media/${mediaId}/reviews?${toSearchParams(query)}`,
+  myReview: (mediaId: string) => `media/${mediaId}/reviews/me`,
 };

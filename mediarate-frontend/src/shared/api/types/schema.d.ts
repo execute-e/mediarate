@@ -276,18 +276,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reviews/user/{username}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReviewFeedController_getListByUser_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        UserReviewResponseDto: {
-            id: string;
-            title: string | null;
-            content: string | null;
-            rating: number;
-            userId: string;
-            mediaId: string;
-        };
         UserSessionResponseDto: {
             id: string;
             token: string;
@@ -304,9 +312,9 @@ export interface components {
             username: string;
             avatarUrl: string | null;
             bannerUrl: string | null;
+            displayName: string;
             /** Format: date-time */
             createdAt: string;
-            reviews: components["schemas"]["UserReviewResponseDto"][];
             email: string;
             /** @enum {string} */
             role: "ADMIN" | "USER";
@@ -318,9 +326,9 @@ export interface components {
             username: string;
             avatarUrl: string | null;
             bannerUrl: string | null;
+            displayName: string;
             /** Format: date-time */
             createdAt: string;
-            reviews: components["schemas"]["UserReviewResponseDto"][];
         };
         AvatarResponseDto: {
             avatarUrl: string;
@@ -449,6 +457,13 @@ export interface components {
             updatedAt: string;
             user: components["schemas"]["ReviewAuthorDto"];
             media: components["schemas"]["ReviewMediaDto"];
+        };
+        ReviewWithMediaListResponseDto: {
+            items: components["schemas"]["ReviewWithMediaResponseDto"][];
+            total: number;
+            page: number;
+            limit: number;
+            totalPages: number;
         };
     };
     responses: never;
@@ -888,6 +903,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReviewWithMediaResponseDto"][];
+                };
+            };
+        };
+    };
+    ReviewFeedController_getListByUser_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewWithMediaListResponseDto"];
                 };
             };
         };

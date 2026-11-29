@@ -1,21 +1,35 @@
 import { isForeignKeyViolation } from '@/shared/utils/prisma-errors';
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { UserService } from '../user/user.service';
 import { GetReviewsQuery } from './dto/request/get-reviews.dto';
 import { UpsertReviewDto } from './dto/request/upsert-review.dto';
 import { ReviewRepository } from './review.repository';
 
+interface PaginatedReviews<T> {
+  items: T[];
+  total: number;
+}
+
 @Injectable()
 export class ReviewService {
-  public constructor(private readonly reviewRepository: ReviewRepository) {}
+  public constructor(
+    private readonly reviewRepository: ReviewRepository,
+    private readonly userService: UserService,
+  ) {}
 
-  public async getListByMedia(mediaId: string, query: GetReviewsQuery) {
-    const { items, total } = await this.reviewRepository.getListByMedia(
-      mediaId,
-      query,
-    );
+  // * db stores only the avatar filename, every response needs the full url
+  private withAuthorAvatar<T extends { user: { avatarUrl: string | null } }>(
+    review: T,
+  ): T {
+    return { ...review, user: this.userService.withAvatarUrl(review.user) };
+  }
 
+  private toPage<T extends { user: { avatarUrl: string | null } }>(
+    { items, total }: PaginatedReviews<T>,
+    query: GetReviewsQuery,
+  ) {
     return {
-      items,
+      items: items.map((review) => this.withAuthorAvatar(review)),
       total,
       page: query.page,
       limit: query.limit,
@@ -23,8 +37,19 @@ export class ReviewService {
     };
   }
 
-  public getLatest(limit: number) {
-    return this.reviewRepository.getLatest(limit);
+  public async getListByMedia(mediaId: string, query: GetReviewsQuery) {
+    const result = await this.reviewRepository.getListByMedia(mediaId, query);
+    return this.toPage(result, query);
+  }
+
+  public async getListByUser(username: string, query: GetReviewsQuery) {
+    const result = await this.reviewRepository.getListByUser(username, query);
+    return this.toPage(result, query);
+  }
+
+  public async getLatest(limit: number) {
+    const reviews = await this.reviewRepository.getLatest(limit);
+    return reviews.map((review) => this.withAuthorAvatar(review));
   }
 
   public async getMine(userId: string, mediaId: string) {
@@ -33,7 +58,7 @@ export class ReviewService {
       mediaId,
     );
 
-    return { review };
+    return { review: review && this.withAuthorAvatar(review) };
   }
 
   public async upsertMine(
@@ -42,7 +67,8 @@ export class ReviewService {
     dto: UpsertReviewDto,
   ) {
     try {
-      return await this.reviewRepository.upsert(userId, mediaId, dto);
+      const review = await this.reviewRepository.upsert(userId, mediaId, dto);
+      return this.withAuthorAvatar(review);
     } catch (e) {
       // * mediaId points to a media that doesn't exist
       if (isForeignKeyViolation(e)) {

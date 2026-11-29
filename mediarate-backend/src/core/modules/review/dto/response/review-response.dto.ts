@@ -42,3 +42,12 @@ export class ReviewMediaDto {
 export class ReviewWithMediaResponseDto extends ReviewResponseDto {
   @ApiProperty({ type: ReviewMediaDto }) media: ReviewMediaDto;
 }
+
+export class ReviewWithMediaListResponseDto {
+  @ApiProperty({ type: [ReviewWithMediaResponseDto] })
+  items: ReviewWithMediaResponseDto[];
+  @ApiProperty() total: number;
+  @ApiProperty() page: number;
+  @ApiProperty() limit: number;
+  @ApiProperty() totalPages: number;
+}

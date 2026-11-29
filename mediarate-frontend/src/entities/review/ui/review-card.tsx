@@ -15,6 +15,8 @@ interface ReviewCardProps {
   actions?: ReactNode;
   // * feeds show a preview, the media page shows the full text
   clampContent?: boolean;
+  // * on a profile every review has the same author, no need to repeat it
+  showAuthor?: boolean;
   className?: string;
 }
 
@@ -23,23 +25,29 @@ export function ReviewCard({
   avatar,
   actions,
   clampContent = false,
+  showAuthor = true,
   className,
 }: ReviewCardProps) {
   const { user } = review;
 
   return (
     <article
-      className={cn("flex flex-col gap-3 rounded-lg border bg-card p-4", className)}
+      className={cn(
+        "flex flex-col gap-3 rounded-lg border bg-card p-4",
+        className,
+      )}
     >
       <header className="flex items-center gap-3">
-        {avatar}
+        {showAuthor && avatar}
         <div className="flex min-w-0 flex-1 flex-col">
-          <Link
-            href={ROUTES.profile(user.username)}
-            className="truncate text-sm font-medium hover:underline"
-          >
-            {user.displayName}
-          </Link>
+          {showAuthor && (
+            <Link
+              href={ROUTES.profile(user.username)}
+              className="truncate text-sm font-medium hover:underline"
+            >
+              {user.displayName}
+            </Link>
+          )}
           <span className="text-xs text-muted-foreground">
             {formatReviewDate(review.createdAt)}
             {isReviewEdited(review) && " · edited"}
@@ -56,10 +64,13 @@ export function ReviewCard({
       {review.title && <Typography variant={"h4"}>{review.title}</Typography>}
 
       {review.content && (
-        <Typography variant={"p"} className={cn(
+        <Typography
+          variant={"p"}
+          className={cn(
             "whitespace-pre-line break-words",
             clampContent && "line-clamp-4",
-          )}>
+          )}
+        >
           {review.content}
         </Typography>
       )}

@@ -7,6 +7,7 @@ import {
   Review,
   ReviewList,
   ReviewWithMedia,
+  ReviewWithMediaList,
   UpsertReviewBody,
 } from "../model/types";
 
@@ -18,6 +19,14 @@ export const ReviewApi = {
     infiniteQueryOptions({
       queryKey: [...ReviewApi.mediaKey(mediaId), "list"],
       queryFn: ({ pageParam }) => getMediaReviews(mediaId, pageParam),
+      initialPageParam: 1,
+      getNextPageParam: (lastPage) =>
+        lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
+    }),
+  userReviewsInfiniteQueryOptions: (username: string) =>
+    infiniteQueryOptions({
+      queryKey: [ReviewApi.baseKey, "user", username],
+      queryFn: ({ pageParam }) => getUserReviews(username, pageParam),
       initialPageParam: 1,
       getNextPageParam: (lastPage) =>
         lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
@@ -54,4 +63,10 @@ export async function deleteMyReview(mediaId: string) {
 
 export async function getLatestReviews(limit: number) {
   return nestApi.get<ReviewWithMedia[]>(BACKEND_ROUTES.latestReviews(limit));
+}
+
+export async function getUserReviews(username: string, page: number) {
+  return nestApi.get<ReviewWithMediaList>(
+    BACKEND_ROUTES.userReviews(username, { page, limit: REVIEWS_PAGE_SIZE }),
+  );
 }

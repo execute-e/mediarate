@@ -1,13 +1,10 @@
 "use client";
 
-import { ReviewCard, useLatestReviews } from "@/src/entities/review";
+import { ReviewWithMediaCard, useLatestReviews } from "@/src/entities/review";
 import { UserAvatar } from "@/src/entities/user";
 import { Typography } from "@/src/shared/components/typography";
 import { Skeleton } from "@/src/shared/components/ui/skeleton";
-import { ROUTES } from "@/src/shared/const/routes";
 import { capitalize } from "@/src/shared/lib/utils/string-utils";
-import Image from "next/image";
-import Link from "next/link";
 
 const LATEST_REVIEWS_COUNT = 6;
 
@@ -36,35 +33,12 @@ export function LatestReviews() {
         (data.length > 0 ? (
           <div className="grid gap-4 md:grid-cols-2">
             {data.map((review) => (
-              <div key={review.id} className="flex gap-3">
-                <Link
-                  href={ROUTES.media(review.media.id)}
-                  className="relative aspect-2/3 w-16 shrink-0 self-start overflow-hidden rounded-md border bg-muted sm:w-20"
-                >
-                  {review.media.imageUrl && (
-                    <Image
-                      src={review.media.imageUrl}
-                      alt={review.media.title}
-                      fill
-                      sizes="80px"
-                      className="object-cover"
-                    />
-                  )}
-                </Link>
-                <div className="flex min-w-0 flex-1 flex-col gap-2">
-                  <Link
-                    href={ROUTES.media(review.media.id)}
-                    className="truncate font-medium hover:underline"
-                  >
-                    {review.media.title}
-                  </Link>
-                  <ReviewCard
-                    review={review}
-                    avatar={<UserAvatar userData={review.user} size="sm" />}
-                    clampContent
-                  />
-                </div>
-              </div>
+              <ReviewWithMediaCard
+                key={review.id}
+                review={review}
+                avatar={<UserAvatar userData={review.user} size="sm" />}
+                clampContent
+              />
             ))}
           </div>
         ) : (

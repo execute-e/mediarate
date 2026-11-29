@@ -13,15 +13,6 @@ export class UserResponseDto {
   @ApiProperty() updatedAt: Date;
 }
 
-export class UserReviewResponseDto {
-  @ApiProperty() id: string;
-  @ApiProperty({ type: String, nullable: true }) title: string | null;
-  @ApiProperty({ type: String, nullable: true }) content: string | null;
-  @ApiProperty() rating: number;
-  @ApiProperty() userId: string;
-  @ApiProperty() mediaId: string;
-}
-
 export class UserSessionResponseDto {
   @ApiProperty() id: string;
   @ApiProperty() token: string;
@@ -36,9 +27,8 @@ export class UserPublicProfileResponseDto {
   @ApiProperty() username: string;
   @ApiProperty({ type: String, nullable: true }) avatarUrl: string | null;
   @ApiProperty({ type: String, nullable: true }) bannerUrl: string | null;
+  @ApiProperty() displayName: string;
   @ApiProperty() createdAt: Date;
-  @ApiProperty({ type: [UserReviewResponseDto] })
-  reviews: UserReviewResponseDto[];
 }
 
 export class UserPrivateProfileResponseDto extends UserPublicProfileResponseDto {

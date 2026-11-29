@@ -7,6 +7,7 @@ import { Button } from "@/src/shared/components/ui/button";
 import { Skeleton } from "@/src/shared/components/ui/skeleton";
 import Image from "next/image";
 import { useState } from "react";
+import { UserReviews } from "@/src/widgets/user-reviews";
 import { EditProfileDialog } from "./edit-profile-dialog";
 
 interface ProfilePageProps {
@@ -55,6 +56,9 @@ export function ProfilePage({ username }: ProfilePageProps) {
                 </Button>
               )}
             </div>
+          </div>
+          <div className="mt-10">
+            <UserReviews username={data.username} />
           </div>
           <EditProfileDialog
             open={isEditModalOpen}

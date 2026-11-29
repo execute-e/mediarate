@@ -90,15 +90,23 @@ export class UserService {
   }
 
   // DB stores only filenames, client needs full urls
-  public withImageUrls<T extends Pick<User, 'avatarUrl' | 'bannerUrl'>>(
-    user: T,
-  ): T {
-    const { avatarUrl, bannerUrl } = user;
+  public withAvatarUrl<T extends Pick<User, 'avatarUrl'>>(user: T): T {
+    const { avatarUrl } = user;
 
     return {
       ...user,
       avatarUrl:
         avatarUrl && this.storageService.getPublicUrl(avatarUrl, 'avatars'),
+    };
+  }
+
+  public withImageUrls<T extends Pick<User, 'avatarUrl' | 'bannerUrl'>>(
+    user: T,
+  ): T {
+    const { bannerUrl } = user;
+
+    return {
+      ...this.withAvatarUrl(user),
       bannerUrl:
         bannerUrl && this.storageService.getPublicUrl(bannerUrl, 'banners'),
     };

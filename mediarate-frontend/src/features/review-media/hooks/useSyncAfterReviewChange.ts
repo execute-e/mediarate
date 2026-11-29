@@ -2,7 +2,8 @@ import { MediaApi } from "@/src/entities/media";
 import { MyReview, ReviewApi } from "@/src/entities/review";
 import { useQueryClient } from "@tanstack/react-query";
 
-// * a review changes my review, the reviews list and the media rating (db trigger)
+// * a review changes my review, every review list (media page, profile, latest)
+// * and the media rating (db trigger)
 export function useSyncAfterReviewChange(mediaId: string) {
   const queryClient = useQueryClient();
 
@@ -13,9 +14,7 @@ export function useSyncAfterReviewChange(mediaId: string) {
     );
 
     return Promise.all([
-      queryClient.invalidateQueries({
-        queryKey: ReviewApi.listInfiniteQueryOptions(mediaId).queryKey,
-      }),
+      queryClient.invalidateQueries({ queryKey: [ReviewApi.baseKey] }),
       queryClient.invalidateQueries({ queryKey: [MediaApi.baseKey] }),
     ]);
   };

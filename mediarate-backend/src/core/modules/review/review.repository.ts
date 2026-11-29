@@ -32,6 +32,26 @@ export class ReviewRepository {
     return { items, total };
   }
 
+  public async getListByUser(username: string, query: GetReviewsQuery) {
+    const { page, limit } = query;
+
+    // * a profile is a diary, so rating-only reviews are listed too
+    const where: Prisma.ReviewWhereInput = { user: { username } };
+
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.review.findMany({
+        where,
+        select: REVIEW_WITH_MEDIA_SELECT,
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.review.count({ where }),
+    ]);
+
+    return { items, total };
+  }
+
   public getLatest(limit: number) {
     return this.prisma.review.findMany({
       where: { content: { not: null } },

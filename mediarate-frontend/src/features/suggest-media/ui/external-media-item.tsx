@@ -1,3 +1,4 @@
+import { RatingValue } from "@/src/shared/components/rating-value";
 import { ExternalMedia, formatRating, getReleaseYear } from "@/src/entities/media";
 import { cn } from "cn";
 import { Loader2 } from "lucide-react";
@@ -44,7 +45,9 @@ export function ExternalMediaItem({
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-sm font-medium">{media.title}</span>
         <span className="text-xs text-muted-foreground">
-          {[year, rating && `★ ${rating}`].filter(Boolean).join(" · ")}
+          {year}
+          {year && rating && " · "}
+          {rating && <RatingValue value={rating} />}
         </span>
       </div>
       {isAdding && <Loader2 className="size-4 shrink-0 animate-spin" />}

@@ -28,4 +28,5 @@ export const BACKEND_ROUTES = {
   mediaReviews: (mediaId: string, query: Parameters<typeof toSearchParams>[0]) =>
     `media/${mediaId}/reviews?${toSearchParams(query)}`,
   myReview: (mediaId: string) => `media/${mediaId}/reviews/me`,
+  latestReviews: (limit: number) => `reviews/latest?${toSearchParams({ limit })}`,
 };

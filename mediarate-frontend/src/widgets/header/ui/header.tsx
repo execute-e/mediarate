@@ -17,7 +17,7 @@ export function Header({ user }: HeaderProps) {
   const data = useSession(user);
 
   return (
-    <header className="bg-sidebar-accent border-b-sidebar-border border-b w-full fixed z-5 h-10 sm:h-12 md:h-14">
+    <header className="fixed z-5 h-10 w-full border-b bg-background/80 backdrop-blur-md sm:h-12 md:h-14">
       <div className="px-5 flex justify-between items-center h-full">
         <div className="flex items-center gap-2 sm:gap-6">
           <div className="flex items-center gap-2">

@@ -260,6 +260,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reviews/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReviewFeedController_getLatest_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -413,6 +429,26 @@ export interface components {
             rating: number;
             title?: string;
             content?: string;
+        };
+        ReviewMediaDto: {
+            id: string;
+            title: string;
+            imageUrl: string | null;
+            /** @enum {string} */
+            type: "MOVIE" | "TV";
+        };
+        ReviewWithMediaResponseDto: {
+            id: string;
+            rating: number;
+            title: string | null;
+            content: string | null;
+            mediaId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            user: components["schemas"]["ReviewAuthorDto"];
+            media: components["schemas"]["ReviewMediaDto"];
         };
     };
     responses: never;
@@ -832,6 +868,27 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    ReviewFeedController_getLatest_v1: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewWithMediaResponseDto"][];
+                };
             };
         };
     };

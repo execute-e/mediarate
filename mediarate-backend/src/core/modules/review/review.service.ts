@@ -23,6 +23,10 @@ export class ReviewService {
     };
   }
 
+  public getLatest(limit: number) {
+    return this.reviewRepository.getLatest(limit);
+  }
+
   public async getMine(userId: string, mediaId: string) {
     const review = await this.reviewRepository.findByUserAndMedia(
       userId,

@@ -1,3 +1,4 @@
+import { RatingValue } from "@/src/shared/components/rating-value";
 import { formatRating, getReleaseYear, Media } from "@/src/entities/media";
 import { ROUTES } from "@/src/shared/const/routes";
 import Image from "next/image";
@@ -32,7 +33,9 @@ export function SearchResultItem({ media, onSelect }: SearchResultItemProps) {
       <div className="flex min-w-0 flex-col">
         <span className="truncate text-sm font-medium">{media.title}</span>
         <span className="text-xs text-muted-foreground">
-          {[year, rating && `★ ${rating}`].filter(Boolean).join(" · ")}
+          {year}
+          {year && rating && " · "}
+          {rating && <RatingValue value={rating} />}
         </span>
       </div>
     </Link>

@@ -2,10 +2,12 @@ export {
   ReviewApi,
   getMediaReviews,
   getMyReview,
+  getLatestReviews,
   upsertMyReview,
   deleteMyReview,
 } from "./api/review-api";
 export { useMediaReviews } from "./hooks/useMediaReviews";
+export { useLatestReviews } from "./hooks/useLatestReviews";
 export { ReviewCard } from "./ui/review-card";
 export {
   REVIEW_RATING_MIN,
@@ -16,6 +18,7 @@ export {
 export type {
   Review,
   ReviewList,
+  ReviewWithMedia,
   MyReview,
   UpsertReviewBody,
 } from "./model/types";

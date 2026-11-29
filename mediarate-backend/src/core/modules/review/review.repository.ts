@@ -1,7 +1,10 @@
 import { PrismaService } from '@/config/db/PrismaService/prisma.service';
 import { Prisma } from '@/generated/prisma/client';
 import { Injectable } from '@nestjs/common';
-import { REVIEW_PUBLIC_SELECT } from './const/review.const';
+import {
+  REVIEW_PUBLIC_SELECT,
+  REVIEW_WITH_MEDIA_SELECT,
+} from './const/review.const';
 import { GetReviewsQuery } from './dto/request/get-reviews.dto';
 import { UpsertReviewDto } from './dto/request/upsert-review.dto';
 
@@ -27,6 +30,15 @@ export class ReviewRepository {
     ]);
 
     return { items, total };
+  }
+
+  public getLatest(limit: number) {
+    return this.prisma.review.findMany({
+      where: { content: { not: null } },
+      select: REVIEW_WITH_MEDIA_SELECT,
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+      take: limit,
+    });
   }
 
   public findByUserAndMedia(userId: string, mediaId: string) {

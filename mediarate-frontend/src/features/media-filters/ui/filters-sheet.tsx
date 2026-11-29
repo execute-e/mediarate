@@ -1,5 +1,7 @@
 "use client";
 
+import { RatingValue } from "@/src/shared/components/rating-value";
+
 import { Button } from "@/src/shared/components/ui/button";
 import {
   Field,
@@ -182,7 +184,7 @@ export function FiltersSheet({ value, onApply }: FiltersSheetProps) {
                 <SelectItem value={ANY_RATING}>Any</SelectItem>
                 {MIN_RATING_OPTIONS.map((rating) => (
                   <SelectItem key={rating} value={rating.toString()}>
-                    ★ {rating}+
+                    <RatingValue value={`${rating}+`} />
                   </SelectItem>
                 ))}
               </SelectContent>

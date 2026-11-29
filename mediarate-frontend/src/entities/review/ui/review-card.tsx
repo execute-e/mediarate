@@ -1,3 +1,4 @@
+import { RatingValue } from "@/src/shared/components/rating-value";
 import { Typography } from "@/src/shared/components/typography";
 import { ROUTES } from "@/src/shared/const/routes";
 import { cn } from "cn";
@@ -12,6 +13,8 @@ interface ReviewCardProps {
   // * a slot, because entities can't import each other (UserAvatar lives in entities/user)
   avatar?: ReactNode;
   actions?: ReactNode;
+  // * feeds show a preview, the media page shows the full text
+  clampContent?: boolean;
   className?: string;
 }
 
@@ -19,13 +22,14 @@ export function ReviewCard({
   review,
   avatar,
   actions,
+  clampContent = false,
   className,
 }: ReviewCardProps) {
   const { user } = review;
 
   return (
     <article
-      className={cn("flex flex-col gap-3 rounded-lg border p-4", className)}
+      className={cn("flex flex-col gap-3 rounded-lg border bg-card p-4", className)}
     >
       <header className="flex items-center gap-3">
         {avatar}
@@ -42,7 +46,7 @@ export function ReviewCard({
           </span>
         </div>
         <span className="shrink-0 font-semibold">
-          ★ {review.rating}
+          <RatingValue value={review.rating} />
           <span className="text-xs font-normal text-muted-foreground">
             /{REVIEW_RATING_MAX}
           </span>
@@ -52,7 +56,10 @@ export function ReviewCard({
       {review.title && <Typography variant={"h4"}>{review.title}</Typography>}
 
       {review.content && (
-        <Typography variant={"p"} className="whitespace-pre-line break-words">
+        <Typography variant={"p"} className={cn(
+            "whitespace-pre-line break-words",
+            clampContent && "line-clamp-4",
+          )}>
           {review.content}
         </Typography>
       )}

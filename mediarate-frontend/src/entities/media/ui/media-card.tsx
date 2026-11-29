@@ -1,3 +1,4 @@
+import { RatingValue } from "@/src/shared/components/rating-value";
 import { ROUTES } from "@/src/shared/const/routes";
 import Image from "next/image";
 import Link from "next/link";
@@ -30,7 +31,9 @@ export function MediaCard({ media }: MediaCardProps) {
           {media.title}
         </span>
         <span className="text-xs text-muted-foreground">
-          {[year, rating && `★ ${rating}`].filter(Boolean).join(" · ")}
+          {year}
+          {year && rating && " · "}
+          {rating && <RatingValue value={rating} />}
         </span>
       </div>
     </Link>

@@ -10,7 +10,7 @@ export const BACKEND_ROUTES = {
   // * user
   getMe: () => "user/profile",
   updateProfile: () => "user/profile",
-  profile: (username: string) => `user/profile/${username}`,
+  profile: (username: string) => `user/profile/${encodeURIComponent(username)}`,
   updateAvatar: () => "user/avatar",
   updateBanner: () => "user/banner",
 

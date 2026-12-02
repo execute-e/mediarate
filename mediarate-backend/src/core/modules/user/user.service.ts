@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { UserRepository } from './user.respository';
 import { CreateUserDto } from './dto/request/create-user.dto';
 import { UserRole } from '@/generated/prisma/enums';
@@ -84,7 +80,7 @@ export class UserService {
     );
 
     if (!user) {
-      throw new BadRequestException('User with this username does not exist');
+      throw new NotFoundException('User with this username does not exist');
     }
 
     return this.withImageUrls(user);

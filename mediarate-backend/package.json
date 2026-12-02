@@ -8,6 +8,10 @@
   "scripts": {
     "dev": "ts-node scripts/dev-with-docker.ts",
     "dev:nest": "cross-env NODE_ENV=development nest start --watch",
+    "build": "nest build",
+    "lint": "eslint \"src/**/*.ts\"",
+    "typecheck": "tsc --noEmit",
+    "test": "jest --passWithNoTests",
     "prisma:generate": "pnpm prisma generate",
     "prisma:migrate:dev": "pnpm prisma migrate dev",
     "prisma:migrate:create": "pnpm prisma migrate dev --create-only",
@@ -70,6 +74,9 @@
       "ts"
     ],
     "rootDir": "src",
+    "moduleNameMapper": {
+      "^@/(.*)$": "<rootDir>/$1"
+    },
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"

@@ -10,7 +10,7 @@ export default tseslint.config(
       'eslint.config.mjs',
       'scripts/**/*.ts',
       'prisma/**/*.ts',
-      'generated/**',
+      'src/generated/**',
     ],
   },
   eslint.configs.recommended,

@@ -84,13 +84,13 @@ describe('MyJwtService', () => {
     ).resolves.toBe(undefined);
   });
 
-  it('fails on startup when a secret is missing', () => {
+  it('fails on startup when the refresh secret is missing', () => {
     expect(() =>
       createService({ JWT_ACCESS_SECRET: SECRETS.JWT_ACCESS_SECRET }),
     ).toThrow('JWT_REFRESH_SECRET');
   });
 
-  it('fails on startup when a secret is missing', () => {
+  it('fails on startup when the access secret is missing', () => {
     expect(() =>
       createService({ JWT_REFRESH_SECRET: SECRETS.JWT_REFRESH_SECRET }),
     ).toThrow('JWT_ACCESS_SECRET');

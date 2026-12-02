@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UserAuthPayload } from './types/user-auth-payload';
 import { ConfigService } from '@nestjs/config';
+import { randomUUID } from 'node:crypto';
 import { JWT_SECRET_ENV_KEYS, JwtTokenKind } from './const/jwt.const';
 
 @Injectable()
@@ -32,6 +33,9 @@ export class MyJwtService {
       // in seconds
       expiresIn: expiresIn / 1000,
       secret: this.secrets[kind],
+      // * random jti makes every token unique, even two tokens
+      // * signed for the same user within the same second
+      jwtid: randomUUID(),
     });
   }
 

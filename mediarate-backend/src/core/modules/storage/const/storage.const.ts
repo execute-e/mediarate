@@ -5,8 +5,15 @@ export const UPLOADS_ROOT = join(process.cwd(), 'uploads');
 
 export const WEBP_QUALITY = 80;
 
-// max length of the longest side in px, smaller images are not upscaled
-export const IMAGE_MAX_SIDE: Record<StorageFolder, number> = {
-  avatars: 512,
-  banners: 1920,
+export interface ImageSize {
+  width: number;
+  height: number;
+}
+
+// * images are center-cropped to this aspect ratio and scaled down to this size,
+// * smaller images are only cropped, never upscaled
+export const IMAGE_SIZE: Record<StorageFolder, ImageSize> = {
+  avatars: { width: 512, height: 512 },
+  // * 3:1, same as the profile banner on the frontend (aspect-3/1)
+  banners: { width: 1920, height: 640 },
 };

@@ -78,9 +78,9 @@ Default development settings are already in `.env.development` — no extra setu
 - [x] Project setup & architecture
 - [x] Authentication (JWT + refresh tokens, SSR support)
 - [x] User profiles
-- [ ] Media
-- [ ] Ratings & reviews
-- [ ] Search & filters
+- [x] Media
+- [x] Ratings & reviews
+- [x] Search & filters
 - [ ] Other types of media support
 - [ ] Deployment
 - [ ] Tests

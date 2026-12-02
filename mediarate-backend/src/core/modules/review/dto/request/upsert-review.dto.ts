@@ -1,5 +1,4 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
 import {
   IsInt,
   IsOptional,
@@ -15,13 +14,7 @@ import {
   REVIEW_RATING_MIN,
   REVIEW_TITLE_MAX_LENGTH,
 } from '../../const/review.const';
-
-// * "   " and "" mean "no text", so they become undefined
-const TrimToUndefined = () =>
-  Transform(({ value }: { value: unknown }) => {
-    if (typeof value !== 'string') return value;
-    return value.trim() || undefined;
-  });
+import { TrimToUndefined } from '@/shared/decorators/trim-to-undefined.decorator';
 
 // * same rule as the db check: a title only makes sense together with text
 const RequiresContent = () =>

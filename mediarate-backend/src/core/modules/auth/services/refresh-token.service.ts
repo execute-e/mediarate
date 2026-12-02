@@ -16,10 +16,12 @@ export class RefreshTokenService {
 
   public async createPair(payload: UserAuthPayload) {
     const accessToken = await this.myJwtService.generate(
+      'access',
       payload,
       ACCESS_TOKEN_EXPIRES_AT,
     );
     const refreshToken = await this.myJwtService.generate(
+      'refresh',
       payload,
       REFRESH_TOKEN_EXPIRES_AT,
     );
@@ -43,7 +45,10 @@ export class RefreshTokenService {
   }
 
   public async validate(token: string): Promise<UserAuthPayload | null> {
-    const payload = await this.myJwtService.verify<UserAuthPayload>(token);
+    const payload = await this.myJwtService.verify<UserAuthPayload>(
+      'refresh',
+      token,
+    );
     if (!payload) return null;
 
     const record = await this.authRepository.findValidRefreshToken(

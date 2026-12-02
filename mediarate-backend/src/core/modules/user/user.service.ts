@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { UserRepository } from './user.respository';
 import { CreateUserDto } from './dto/request/create-user.dto';
 import { UserRole } from '@/generated/prisma/enums';
@@ -44,11 +40,21 @@ export class UserService {
 
   public async findAll() {
     // here can be added filters for admin page or something similar
-    return this.userRepository.findAll();
+    const users = await this.userRepository.findAll(
+      USER_PRIVATE_PROFILE_SELECT,
+    );
+
+    return users.map((user) => this.withImageUrls(user));
   }
 
   public async updateProfile(userId: string, dto: UpdateUserDto) {
-    return this.userRepository.update(userId, dto);
+    const user = await this.userRepository.updateWithSelect(
+      userId,
+      dto,
+      USER_PRIVATE_PROFILE_SELECT,
+    );
+
+    return this.withImageUrls(user);
   }
 
   public async updateUsername(id: string, newUsername: string) {
@@ -74,7 +80,7 @@ export class UserService {
     );
 
     if (!user) {
-      throw new BadRequestException('User with this username does not exist');
+      throw new NotFoundException('User with this username does not exist');
     }
 
     return this.withImageUrls(user);

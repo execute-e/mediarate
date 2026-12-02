@@ -1,22 +1,12 @@
 import { PublicDataFormValues } from "@/src/features/edit-profile/model/public-data-schema";
 import { nestApi } from "@/src/shared/api/instances/nest-api";
 import { Schema } from "@/src/shared/api/lib/api-types";
-import { SessionUser } from "@/src/shared/api/types/types";
 import { BACKEND_ROUTES } from "@/src/shared/const/backend-routes";
-import { keepPreviousData, queryOptions } from "@tanstack/react-query";
+import { UserProfile } from "../model/types";
 
-export const UserApi = {
-  baseKey: "user",
-  getProfileQueryOptions: (username: string) =>
-    queryOptions({
-      queryKey: [UserApi.baseKey, "profile", username],
-      queryFn: () => getProfile(username),
-      placeholderData: keepPreviousData,
-    }),
-};
-
+// * called on the server (profile route page), the result is passed down as props
 export async function getProfile(username: string) {
-  return nestApi.get<SessionUser>(BACKEND_ROUTES.profile(username));
+  return nestApi.get<UserProfile>(BACKEND_ROUTES.profile(username));
 }
 
 function toFormData(file: File) {

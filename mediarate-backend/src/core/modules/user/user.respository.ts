@@ -63,10 +63,35 @@ export class UserRepository {
     return this.prisma.user.findUnique({ where, select });
   }
 
-  public async findAll(where?: Prisma.UserWhereInput) {
+  public async findAll<S extends Prisma.UserSelect>(
+    select: S,
+    where?: Prisma.UserWhereInput,
+  ) {
     return this.prisma.user.findMany({
       where: { ...where },
+      select,
     });
+  }
+
+  // * for anything sent to the client: without select prisma returns
+  // * the whole row, password hash included
+  public async updateWithSelect<S extends Prisma.UserSelect>(
+    id: string,
+    payload: Prisma.UserUpdateInput,
+    select: S,
+  ) {
+    try {
+      return await this.prisma.user.update({
+        where: { id },
+        data: payload,
+        select,
+      });
+    } catch (e) {
+      if (isRecordNotFound(e)) {
+        throw new NotFoundException(`User with ID: ${id} not found`);
+      }
+      throw e;
+    }
   }
 
   public async update(id: string, payload: Prisma.UserUpdateInput) {

@@ -1,6 +1,7 @@
 import { useSessionActions } from "@/src/entities/session";
-import { updateAvatar, updateBanner, UserApi } from "@/src/entities/user";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { updateAvatar, updateBanner } from "@/src/entities/user";
+import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { profileImageSchema } from "../model/profile-image-schema";
 
@@ -10,7 +11,7 @@ const uploaders = {
 };
 
 export function useUpdateProfileImage(type: keyof typeof uploaders) {
-  const queryClient = useQueryClient();
+  const router = useRouter();
   const { invalidateSession } = useSessionActions();
 
   const { mutate, isPending } = useMutation({
@@ -21,12 +22,13 @@ export function useUpdateProfileImage(type: keyof typeof uploaders) {
       }
       return uploaders[type](file);
     },
-    // returning the promise keeps isPending until the fresh profile is loaded
-    onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: [UserApi.baseKey] }),
-        invalidateSession(),
-      ]),
+    onSuccess: () => {
+      // * the profile page is rendered on the server, refresh re-fetches it
+      router.refresh();
+      // * returning the promise keeps isPending until the fresh session
+      // * (shown in the edit dialog) is loaded
+      return invalidateSession();
+    },
     onError: (error) => {
       toast.error(error.message);
     },

@@ -1,5 +1,6 @@
 import { PrismaService } from '@/config/db/PrismaService/prisma.service';
 import { Injectable } from '@nestjs/common';
+import { REFRESH_TOKEN_REUSE_GRACE_MS } from './const/tokens';
 
 @Injectable()
 export class AuthRepository {
@@ -20,8 +21,11 @@ export class AuthRepository {
   }
 
   public async revokeRefreshToken(token: string) {
-    return this.prisma.refreshToken.update({
-      where: { token },
+    // * only the first revoke sets revokedAt, otherwise every reuse within
+    // * the grace window would move it forward and keep the token alive forever.
+    // * updateMany also doesn't throw for an unknown token (e.g. on logout)
+    return this.prisma.refreshToken.updateMany({
+      where: { token, revokedAt: null },
       data: {
         revokedAt: new Date(),
       },
@@ -29,11 +33,17 @@ export class AuthRepository {
   }
 
   public async findValidRefreshToken(token: string) {
+    const now = Date.now();
+
     return this.prisma.refreshToken.findUnique({
       where: {
         token,
-        expiresAt: { gt: new Date() },
-        revokedAt: null,
+        expiresAt: { gt: new Date(now) },
+        OR: [
+          { revokedAt: null },
+          // * revoked by a rotation that just happened, see REFRESH_TOKEN_REUSE_GRACE_MS
+          { revokedAt: { gt: new Date(now - REFRESH_TOKEN_REUSE_GRACE_MS) } },
+        ],
       },
     });
   }

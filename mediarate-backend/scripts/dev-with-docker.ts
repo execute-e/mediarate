@@ -149,11 +149,11 @@ async function shutdown(): Promise<void> {
   process.exit(0);
 }
 
-process.on('SIGINT', () => shutdown); // Ctrl+C
-process.on('SIGTERM', () => shutdown); // Kill signal
+process.on('SIGINT', () => shutdown()); // Ctrl+C
+process.on('SIGTERM', () => shutdown()); // Kill signal
 
 if (!isWindows) {
-  process.on('SIGHUP', () => shutdown); // Terminal closed
+  process.on('SIGHUP', () => shutdown()); // Terminal closed
 }
 
 async function main(): Promise<void> {

@@ -15,8 +15,5 @@ export const USER_PUBLIC_PROFILE_SELECT = {
 export const USER_PRIVATE_PROFILE_SELECT = {
   ...USER_PUBLIC_PROFILE_SELECT,
   email: true,
-  refreshTokens: {
-    where: { revokedAt: null },
-  },
   role: true,
 } as const satisfies Prisma.UserSelect;

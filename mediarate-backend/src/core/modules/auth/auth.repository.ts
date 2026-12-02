@@ -23,13 +23,19 @@ export class AuthRepository {
   public async revokeRefreshToken(token: string) {
     // * only the first revoke sets revokedAt, otherwise every reuse within
     // * the grace window would move it forward and keep the token alive forever.
-    // * updateMany also doesn't throw for an unknown token (e.g. on logout)
+    // * updateMany also doesn't throw when a parallel refresh already revoked it
     return this.prisma.refreshToken.updateMany({
       where: { token, revokedAt: null },
       data: {
         revokedAt: new Date(),
       },
     });
+  }
+
+  public async deleteRefreshToken(token: string) {
+    // * no grace window after logout, unlike revokeRefreshToken.
+    // * deleteMany doesn't throw for an unknown token
+    return this.prisma.refreshToken.deleteMany({ where: { token } });
   }
 
   public async findValidRefreshToken(token: string) {

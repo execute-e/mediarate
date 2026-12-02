@@ -14,7 +14,7 @@ export class PrismaService
       connectionString: config.getOrThrow<string>('DB_URL'),
     });
 
-    const adapter = new PrismaPg(pool);
+    const adapter = new PrismaPg(pool, { disposeExternalPool: true });
 
     super({ adapter });
   }

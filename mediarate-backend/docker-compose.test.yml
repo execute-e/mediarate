@@ -1,0 +1,32 @@
+# own project name, so it never touches the dev containers
+name: mediarate-test
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: mediarate_postgres_test
+    environment:
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: mediarate_test
+    ports:
+      - '127.0.0.1:5434:5432'
+    # data lives in memory: faster and disappears with the container
+    tmpfs:
+      - /var/lib/postgresql/data
+    # lets "up --wait" return only when the database accepts connections
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'pg_isready',
+          '-h',
+          '127.0.0.1',
+          '-U',
+          'test',
+          '-d',
+          'mediarate_test',
+        ]
+      interval: 1s
+      timeout: 3s
+      retries: 30

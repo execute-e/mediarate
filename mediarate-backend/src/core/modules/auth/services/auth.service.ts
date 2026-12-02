@@ -82,7 +82,7 @@ export class AuthService {
   }
 
   public async logout(refreshToken: string) {
-    return this.refreshTokenService.revoke(refreshToken);
+    return this.refreshTokenService.delete(refreshToken);
   }
 
   public async refresh(refreshToken: string) {

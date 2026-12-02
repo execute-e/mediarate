@@ -35,6 +35,7 @@ export class UserController {
 
   @Auth(UserRole.ADMIN)
   @Get()
+  @ApiOkResponse({ type: [UserPrivateProfileResponseDto] })
   public async findAll() {
     return this.userService.findAll();
   }
@@ -52,7 +53,10 @@ export class UserController {
   // update those parts of profile that dont need to be verified
   @Auth()
   @Patch('profile')
-  @ApiOkResponse()
+  @ApiOkResponse({
+    type: UserPrivateProfileResponseDto,
+    description: 'Profile updated',
+  })
   public async updateProfile(@Req() req: Request, @Body() dto: UpdateUserDto) {
     return this.userService.updateProfile(req.user.userId, dto);
   }

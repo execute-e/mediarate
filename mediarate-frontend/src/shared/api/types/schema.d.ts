@@ -296,17 +296,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        UserSessionResponseDto: {
-            id: string;
-            token: string;
-            userId: string;
-            /** Format: date-time */
-            expiresAt: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            revokedAt: string | null;
-        };
         UserPrivateProfileResponseDto: {
             id: string;
             username: string;
@@ -318,7 +307,6 @@ export interface components {
             email: string;
             /** @enum {string} */
             role: "ADMIN" | "USER";
-            refreshTokens: components["schemas"]["UserSessionResponseDto"][];
         };
         UpdateUserDto: Record<string, never>;
         UserPublicProfileResponseDto: {
@@ -487,7 +475,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["UserPrivateProfileResponseDto"][];
+                };
             };
         };
     };
@@ -524,11 +514,14 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Profile updated */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["UserPrivateProfileResponseDto"];
+                };
             };
         };
     };

@@ -13,15 +13,6 @@ export class UserResponseDto {
   @ApiProperty() updatedAt: Date;
 }
 
-export class UserSessionResponseDto {
-  @ApiProperty() id: string;
-  @ApiProperty() token: string;
-  @ApiProperty() userId: string;
-  @ApiProperty() expiresAt: Date;
-  @ApiProperty() createdAt: Date;
-  @ApiProperty({ type: Date, nullable: true }) revokedAt: Date | null;
-}
-
 export class UserPublicProfileResponseDto {
   @ApiProperty() id: string;
   @ApiProperty() username: string;
@@ -34,6 +25,4 @@ export class UserPublicProfileResponseDto {
 export class UserPrivateProfileResponseDto extends UserPublicProfileResponseDto {
   @ApiProperty() email: string;
   @ApiProperty({ enum: UserRole }) role: UserRole;
-  @ApiProperty({ type: [UserSessionResponseDto] })
-  refreshTokens: UserSessionResponseDto[];
 }

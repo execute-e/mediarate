@@ -44,6 +44,10 @@ export class RefreshTokenService {
     return this.authRepository.revokeRefreshToken(hashToken(refreshToken));
   }
 
+  public async delete(refreshToken: string) {
+    return this.authRepository.deleteRefreshToken(hashToken(refreshToken));
+  }
+
   public async validate(token: string): Promise<UserAuthPayload | null> {
     const payload = await this.myJwtService.verify<UserAuthPayload>(
       'refresh',

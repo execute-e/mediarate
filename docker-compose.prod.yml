@@ -1,0 +1,122 @@
+# the whole site on one server:
+# docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+name: mediarate
+
+# without a limit container logs grow until the disk is full
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '3'
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_USER: mediarate
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: mediarate
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # no ports: the database is reachable only from this network
+    networks: [db]
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'mediarate']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  # updates the tables and exits
+  migrate:
+    build:
+      context: mediarate-backend
+      target: migrate
+    logging: *logging
+    environment:
+      DB_URL: &db-url postgresql://mediarate:${POSTGRES_PASSWORD:?}@postgres:5432/mediarate
+    networks: [db]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend:
+    build:
+      context: mediarate-backend
+      target: app
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      PORT: 8080
+      DB_URL: *db-url
+      BASE_URL: https://${DOMAIN:?}
+      ALLOWED_ORIGIN: https://${DOMAIN:?}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?}
+      INTERNAL_PROXY_SECRET: ${INTERNAL_PROXY_SECRET:?}
+      TMDB_API_READ_ACCESS_TOKEN: ${TMDB_API_READ_ACCESS_TOKEN:?}
+    volumes:
+      - uploads:/app/uploads
+    networks: [db, web]
+    depends_on:
+      # a failed migration must not let the new version start
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8080/api/v1/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  frontend:
+    build:
+      context: mediarate-frontend
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      BACKEND_URL: http://backend:8080/api/v1/
+      INTERNAL_PROXY_SECRET: ${INTERNAL_PROXY_SECRET:?}
+      REFRESH_TOKEN_COOKIE_NAME: refreshToken
+      REFRESH_TOKEN_MAX_AGE_SECONDS: 2592000 # 30 days
+      ACCESS_TOKEN_COOKIE_NAME: accessToken
+      ACCESS_TOKEN_MAX_AGE_SECONDS: 900 # 15 min
+    networks: [web]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # the only container that is open to the internet
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      DOMAIN: ${DOMAIN:?}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp' # http/3
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data # https certificates
+      - caddy_config:/config
+    networks: [web]
+    depends_on:
+      - backend
+      - frontend
+
+volumes:
+  pgdata:
+  uploads:
+  caddy_data:
+  caddy_config:
+
+networks:
+  db:
+  web:

@@ -1,0 +1,81 @@
+name: Deploy
+
+# starts after the CI workflow has finished on main
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+# never interrupt a running deploy, the next one waits
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # the commit that CI has checked
+  SHA: ${{ github.event.workflow_run.head_sha }}
+
+jobs:
+  build:
+    name: Build images
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SHA }}
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: mediarate-backend
+          target: migrate
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/mediarate-migrate:${{ env.SHA }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+      - uses: docker/build-push-action@v7
+        with:
+          context: mediarate-backend
+          target: app
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/mediarate-backend:${{ env.SHA }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+      - uses: docker/build-push-action@v7
+        with:
+          context: mediarate-frontend
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/mediarate-frontend:${{ env.SHA }}
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,scope=frontend,mode=max
+
+  deploy:
+    name: Update the server
+    needs: build
+    # turned on in the repository variables once the server is ready
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run deploy.sh on the server
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          # the server's public key, so nobody can pretend to be the server
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077 && printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key)
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ServerAliveInterval=15 "deploy@$HOST" "$SHA"

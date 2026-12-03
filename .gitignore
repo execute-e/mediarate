@@ -1,1 +1,4 @@
 .env.production
+# created by deploy.sh on the server
+.release
+.deploy.lock

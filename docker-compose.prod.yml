@@ -1,4 +1,5 @@
-# the whole site on one server:
+# the whole site on one server. updated by deploy.sh, which sets TAG.
+# to build and run it locally instead:
 # docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
 name: mediarate
 
@@ -30,6 +31,7 @@ services:
 
   # updates the tables and exits
   migrate:
+    image: ${REGISTRY:-ghcr.io/execute-e}/mediarate-migrate:${TAG:-local}
     build:
       context: mediarate-backend
       target: migrate
@@ -42,6 +44,7 @@ services:
         condition: service_healthy
 
   backend:
+    image: ${REGISTRY:-ghcr.io/execute-e}/mediarate-backend:${TAG:-local}
     build:
       context: mediarate-backend
       target: app
@@ -72,9 +75,12 @@ services:
       interval: 10s
       timeout: 5s
       retries: 6
-      start_period: 10s
+      # check every second while starting, to keep the update short
+      start_period: 30s
+      start_interval: 1s
 
   frontend:
+    image: ${REGISTRY:-ghcr.io/execute-e}/mediarate-frontend:${TAG:-local}
     build:
       context: mediarate-frontend
     restart: unless-stopped
@@ -90,6 +96,18 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/auth').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      # check every second while starting, to keep the update short
+      start_period: 30s
+      start_interval: 1s
 
   # the only container that is open to the internet
   caddy:
@@ -103,7 +121,8 @@ services:
       - '443:443'
       - '443:443/udp' # http/3
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # the folder, not the file: git replaces the file and a mounted one would stay old
+      - ./caddy:/etc/caddy:ro
       - caddy_data:/data # https certificates
       - caddy_config:/config
     networks: [web]

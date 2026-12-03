@@ -13,6 +13,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { MediaModule } from './core/modules/media/media.module';
 
 import { ReviewModule } from './core/modules/review/review.module';
+import { HealthModule } from './core/modules/health/health.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -37,6 +38,7 @@ import { ReviewModule } from './core/modules/review/review.module';
     StorageModule,
     MediaModule,
     ReviewModule,
+    HealthModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

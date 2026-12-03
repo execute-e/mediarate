@@ -26,6 +26,8 @@ export function BannerUpload({ user, className }: BannerUploadProps) {
       {user.bannerUrl && (
         <Image
           src={user.bannerUrl}
+          // * the backend has already resized and compressed it
+          unoptimized
           alt=""
           fill
           sizes="512px"

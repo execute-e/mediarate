@@ -48,8 +48,6 @@ jobs:
       run:
         working-directory: mediarate-frontend
     env:
-      # next.config.ts parses it, so typegen and build fail without it
-      BACKEND_URL: http://localhost:8080/api/v1/
       NEXT_TELEMETRY_DISABLED: 1
     steps:
       - uses: actions/checkout@v7

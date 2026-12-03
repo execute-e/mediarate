@@ -1,4 +1,4 @@
-import { NEST_PUBLIC_API_URL } from "../config";
+import { NEST_API_URL, NEST_PUBLIC_API_URL } from "../config";
 import { createApi } from "../lib/json-api";
 import { nextApi } from "./next-api";
 import { useAuthStore } from "../../auth";
@@ -26,7 +26,11 @@ function refreshAccessToken() {
   return refreshPromise;
 }
 
-export const nestApi = createApi(NEST_PUBLIC_API_URL, {
+// * the server talks to the backend directly, the browser through the public address
+const baseUrl =
+  typeof window === "undefined" ? NEST_API_URL : NEST_PUBLIC_API_URL;
+
+export const nestApi = createApi(baseUrl, {
   getToken: async () => {
     if (typeof window === "undefined") {
       const { cookies } = await import("next/headers");

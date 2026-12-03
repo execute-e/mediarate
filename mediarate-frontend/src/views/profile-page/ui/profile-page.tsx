@@ -27,6 +27,8 @@ export function ProfilePage({ profile }: ProfilePageProps) {
           {profile.bannerUrl && (
             <Image
               src={profile.bannerUrl}
+              // * the backend has already resized and compressed it
+              unoptimized
               alt=""
               fill
               sizes="100vw"

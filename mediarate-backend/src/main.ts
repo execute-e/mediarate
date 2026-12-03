@@ -13,6 +13,13 @@ async function bootstrap() {
 
   configureApp(app);
 
+  // the app runs behind a reverse proxy on a private network: without this
+  // req.ip is the proxy's ip and all visitors share one rate limit
+  app.set('trust proxy', 'uniquelocal');
+
+  // on docker stop: finish the requests and close the db connections
+  app.enableShutdownHooks();
+
   app.useStaticAssets(join(UPLOADS_ROOT, '..', 'uploads'), {
     prefix: '/uploads',
   });

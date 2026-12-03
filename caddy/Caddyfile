@@ -1,0 +1,23 @@
+# during an update visitors wait a little instead of getting an error
+(wait_for_update) {
+	lb_try_duration 20s
+	lb_try_interval 250ms
+	transport http {
+		dial_timeout 1s
+	}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# /api/docs* is swagger
+	@backend path /api/v1/* /uploads/* /api/docs*
+	reverse_proxy @backend backend:8080 {
+		import wait_for_update
+	}
+
+	# everything else, including /api/auth/*
+	reverse_proxy frontend:3000 {
+		import wait_for_update
+	}
+}

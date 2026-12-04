@@ -61,6 +61,11 @@ export async function deleteMyReview(mediaId: string) {
   return nestApi.delete<void>(BACKEND_ROUTES.myReview(mediaId));
 }
 
+// * admins only: removes anyone's review
+export async function deleteReview(mediaId: string, reviewId: string) {
+  return nestApi.delete<void>(BACKEND_ROUTES.review(mediaId, reviewId));
+}
+
 export async function getLatestReviews(limit: number) {
   return nestApi.get<ReviewWithMedia[]>(BACKEND_ROUTES.latestReviews(limit));
 }

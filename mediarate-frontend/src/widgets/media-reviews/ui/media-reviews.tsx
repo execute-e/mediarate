@@ -3,6 +3,7 @@
 import { ReviewCard, useMediaReviews } from "@/src/entities/review";
 import { useSession } from "@/src/entities/session";
 import { UserAvatar } from "@/src/entities/user";
+import { AdminDeleteReviewButton } from "@/src/features/moderate-review";
 import { MyReview } from "@/src/features/review-media";
 import { Typography } from "@/src/shared/components/typography";
 import { Button } from "@/src/shared/components/ui/button";
@@ -54,6 +55,13 @@ export function MediaReviews({ mediaId }: MediaReviewsProps) {
                 key={review.id}
                 review={review}
                 avatar={<UserAvatar userData={review.user} />}
+                actions={
+                  <AdminDeleteReviewButton
+                    mediaId={mediaId}
+                    reviewId={review.id}
+                    authorUsername={review.user.username}
+                  />
+                }
               />
             ))
           ) : (

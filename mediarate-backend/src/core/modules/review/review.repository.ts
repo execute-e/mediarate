@@ -88,4 +88,9 @@ export class ReviewRepository {
     // * deleteMany doesn't throw when there is nothing to delete
     return this.prisma.review.deleteMany({ where: { userId, mediaId } });
   }
+
+  public deleteByIdAndMedia(reviewId: string, mediaId: string) {
+    // * mediaId too: a review id with a wrong media in the url deletes nothing
+    return this.prisma.review.deleteMany({ where: { id: reviewId, mediaId } });
+  }
 }

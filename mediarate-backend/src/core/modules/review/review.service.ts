@@ -81,4 +81,16 @@ export class ReviewService {
   public async deleteMine(userId: string, mediaId: string) {
     await this.reviewRepository.deleteByUserAndMedia(userId, mediaId);
   }
+
+  // * moderation: an admin removes anyone's review
+  public async deleteAny(mediaId: string, reviewId: string) {
+    const { count } = await this.reviewRepository.deleteByIdAndMedia(
+      reviewId,
+      mediaId,
+    );
+
+    if (count === 0) {
+      throw new NotFoundException('Review not found');
+    }
+  }
 }

@@ -1,3 +1,4 @@
+import { UserRole } from '@/generated/prisma/enums';
 import { Auth } from '@/shared/decorators/auth.decorator';
 import { REVIEW_WRITE_THROTTLE } from '@/shared/const/throttle.const';
 import {
@@ -69,5 +70,17 @@ export class ReviewController {
     @Param('mediaId') mediaId: string,
   ): Promise<void> {
     await this.reviewService.deleteMine(req.user.userId, mediaId);
+  }
+
+  // * moderation. must stay below the 'me' routes, otherwise ':reviewId' would catch them
+  @Auth(UserRole.ADMIN)
+  @Delete(':reviewId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
+  public async deleteAny(
+    @Param('mediaId') mediaId: string,
+    @Param('reviewId') reviewId: string,
+  ): Promise<void> {
+    await this.reviewService.deleteAny(mediaId, reviewId);
   }
 }

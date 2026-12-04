@@ -40,6 +40,8 @@
 
 MediaRate lets users discover movies and TV shows (powered by the [TMDB API](https://developer.themoviedb.org/docs/getting-started)), rate them from 1 to 10, write reviews and see what other people think.
 
+Built with the help of [Claude Code](https://claude.com/claude-code).
+
 ## Features
 
 **Media & reviews**

@@ -61,13 +61,21 @@ export function ReviewCard({
         </span>
       </header>
 
-      {review.title && <Typography variant={"h4"}>{review.title}</Typography>}
+      {/* * wrap-anywhere: a long word without spaces must not stick out of the card */}
+      {review.title && (
+        <Typography
+          variant={"h4"}
+          className={cn("wrap-anywhere", clampContent && "line-clamp-2")}
+        >
+          {review.title}
+        </Typography>
+      )}
 
       {review.content && (
         <Typography
           variant={"p"}
           className={cn(
-            "whitespace-pre-line break-words",
+            "whitespace-pre-line wrap-anywhere",
             clampContent && "line-clamp-4",
           )}
         >

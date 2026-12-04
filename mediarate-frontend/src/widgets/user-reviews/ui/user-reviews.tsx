@@ -1,6 +1,7 @@
 "use client";
 
 import { ReviewWithMediaCard, useUserReviews } from "@/src/entities/review";
+import { AdminDeleteReviewButton } from "@/src/features/moderate-review";
 import { Typography } from "@/src/shared/components/typography";
 import { Button } from "@/src/shared/components/ui/button";
 import { Skeleton } from "@/src/shared/components/ui/skeleton";
@@ -51,6 +52,13 @@ export function UserReviews({ username }: UserReviewsProps) {
               key={review.id}
               review={review}
               showAuthor={false}
+              actions={
+                <AdminDeleteReviewButton
+                  mediaId={review.media.id}
+                  reviewId={review.id}
+                  authorUsername={review.user.username}
+                />
+              }
             />
           ))
         ) : (

@@ -6,6 +6,7 @@ export {
   getUserReviews,
   upsertMyReview,
   deleteMyReview,
+  deleteReview,
 } from "./api/review-api";
 export { useMediaReviews } from "./hooks/useMediaReviews";
 export { useLatestReviews } from "./hooks/useLatestReviews";

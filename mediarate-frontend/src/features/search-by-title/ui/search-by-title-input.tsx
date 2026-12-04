@@ -10,7 +10,15 @@ import { useState } from "react";
 import { useSearchByTitle } from "../hooks/useSearchByTitle";
 import { SearchResultItem } from "./search-result-item";
 
-export function SearchByTitleInput() {
+interface SearchByTitleInputProps {
+  className?: string;
+  autoFocus?: boolean;
+}
+
+export function SearchByTitleInput({
+  className,
+  autoFocus,
+}: SearchByTitleInputProps) {
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const { data, isLoading, isPlaceholderData, error, isQueryValid } =
@@ -18,13 +26,14 @@ export function SearchByTitleInput() {
 
   return (
     <div
-      className="relative w-40 sm:w-64"
+      className={cn("relative w-full sm:w-48 lg:w-64", className)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setIsOpen(false);
       }}
     >
       <Input
         type="search"
+        autoFocus={autoFocus}
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);

@@ -11,7 +11,7 @@ import {
 
 export function AuthWidget() {
   return (
-    <Card className="w-1/3">
+    <Card className="w-full max-w-md">
       <CardHeader>
         <Typography variant={"h2"}>Register your account</Typography>
       </CardHeader>

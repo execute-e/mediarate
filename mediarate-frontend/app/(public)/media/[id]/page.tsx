@@ -70,10 +70,10 @@ export default async function MediaRoutePage({
   const { id } = await params;
   const queryClient = new QueryClient();
 
-  // * a failed prefetch is left out, the browser then loads the reviews itself
-  const reviewsPrefetch = queryClient.prefetchInfiniteQuery(
-    ReviewApi.listInfiniteQueryOptions(id),
-  );
+  // * a failed request is left out of the cache, the browser then loads the reviews itself
+  const reviewsPrefetch = queryClient
+    .infiniteQuery(ReviewApi.listInfiniteQueryOptions(id))
+    .catch(() => {});
 
   try {
     queryClient.setQueryData(

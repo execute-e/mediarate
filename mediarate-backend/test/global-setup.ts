@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process';
 import { join } from 'node:path';
 import './load-env';
-import { assertTestDb } from './assert-test-db';
+import { assertTestDb } from './helpers/assert-test-db';
 
 // * runs once before all the test files
 export default function globalSetup() {

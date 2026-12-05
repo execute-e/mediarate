@@ -1,11 +1,11 @@
 import { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { PrismaService } from '@/config/db/PrismaService/prisma.service';
-import { createTestApp } from '@test/create-test-app';
-import { resetDb } from '@test/reset-db';
-import { captureMail } from '@test/capture-mail';
-import { REFRESH_TOKEN_COOKIE_NAME } from './const/cookies';
-import { REFRESH_TOKEN_REUSE_GRACE_MS } from './const/tokens';
+import { createTestApp } from '@test/helpers/create-test-app';
+import { resetDb } from '@test/helpers/reset-db';
+import { captureMail } from '@test/helpers/capture-mail';
+import { REFRESH_TOKEN_COOKIE_NAME } from '@/core/modules/auth/const/cookies';
+import { REFRESH_TOKEN_REUSE_GRACE_MS } from '@/core/modules/auth/const/tokens';
 
 const USER = {
   username: 'alice',

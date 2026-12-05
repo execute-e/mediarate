@@ -3,8 +3,8 @@ import request from 'supertest';
 import { PrismaService } from '@/config/db/PrismaService/prisma.service';
 import { MyJwtService } from '@/core/modules/jwt/my-jwt.service';
 import { UserRole } from '@/generated/prisma/enums';
-import { createTestApp } from '@test/create-test-app';
-import { resetDb } from '@test/reset-db';
+import { createTestApp } from '@test/helpers/create-test-app';
+import { resetDb } from '@test/helpers/reset-db';
 
 describe('admin deletes a review', () => {
   let app: NestExpressApplication;

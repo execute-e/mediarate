@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '@/config/db/PrismaService/prisma.service';
-import { resetDb } from '@test/reset-db';
+import { resetDb } from '@test/helpers/reset-db';
 
 describe('media rating trigger', () => {
   const prisma = new PrismaService(new ConfigService());

@@ -1,15 +1,15 @@
 import { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { PrismaService } from '@/config/db/PrismaService/prisma.service';
-import { createTestApp } from '@test/create-test-app';
-import { resetDb } from '@test/reset-db';
-import { captureMail } from '@test/capture-mail';
-import { REFRESH_TOKEN_COOKIE_NAME } from './const/cookies';
+import { createTestApp } from '@test/helpers/create-test-app';
+import { resetDb } from '@test/helpers/reset-db';
+import { captureMail } from '@test/helpers/capture-mail';
+import { REFRESH_TOKEN_COOKIE_NAME } from '@/core/modules/auth/const/cookies';
 import {
   EMAIL_VERIFICATION_RESEND_COOLDOWN_MS,
   EMAIL_VERIFICATION_TTL_MS,
-} from './const/tokens';
-import { SignupCleanupService } from './services/signup-cleanup.service';
+} from '@/core/modules/auth/const/tokens';
+import { SignupCleanupService } from '@/core/modules/auth/services/signup-cleanup.service';
 
 const USER = {
   username: 'alice',

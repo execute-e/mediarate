@@ -1,9 +1,12 @@
+import {
+  HttpRequestError,
+  jsonFetchWrapper,
+} from '@/shared/lib/json-fetch-wrapper';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Mail } from './types/mail.types';
 
 const RESEND_API_URL = 'https://api.resend.com/emails';
-const SEND_TIMEOUT_MS = 10 * 1000;
 
 @Injectable()
 export class MailService {
@@ -29,18 +32,17 @@ export class MailService {
       return;
     }
 
-    const res = await fetch(RESEND_API_URL, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${this.apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ from: this.from, ...mail }),
-      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
-    });
-
-    if (!res.ok) {
-      throw new Error(`Resend responded ${res.status}: ${await res.text()}`);
+    try {
+      await jsonFetchWrapper(RESEND_API_URL, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${this.apiKey}` },
+        json: { from: this.from, ...mail },
+      });
+    } catch (e) {
+      if (e instanceof HttpRequestError) {
+        this.logger.error(`Resend request failed: ${e.message}`, e.body);
+      }
+      throw e;
     }
   }
 }

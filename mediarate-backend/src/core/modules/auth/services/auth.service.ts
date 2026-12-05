@@ -4,7 +4,6 @@ import {
   ForbiddenException,
   Injectable,
   Logger,
-  NotFoundException,
   ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -18,6 +17,14 @@ import { RefreshTokenService } from './refresh-token.service';
 import { User } from '@/generated/prisma/client';
 import { AuthRepository } from '../auth.repository';
 import { EmailVerificationService } from './email-verification.service';
+import { PasswordResetService } from './password-reset.service';
+
+// * compared against when the username is unknown, so that answer takes as long
+// * as a wrong password and doesn't tell which usernames exist
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync(
+  'not-a-real-password',
+  PASSWORD_CRYPT_SALT,
+);
 
 @Injectable()
 export class AuthService {
@@ -28,6 +35,7 @@ export class AuthService {
     private readonly refreshTokenService: RefreshTokenService,
     private readonly authRepository: AuthRepository,
     private readonly emailVerificationService: EmailVerificationService,
+    private readonly passwordResetService: PasswordResetService,
   ) {}
 
   // # method that creates session and extracting password from user object (used in register() and login())
@@ -106,17 +114,32 @@ export class AuthService {
     await this.emailVerificationService.resend(username);
   }
 
+  public async forgotPassword(email: string) {
+    await this.passwordResetService.requestLink(email);
+  }
+
+  // * the new password works right away: the user is logged in, every other session ends
+  public async resetPassword(token: string, password: string) {
+    const user = await this.passwordResetService.reset(token, password);
+
+    if (!user) {
+      throw new BadRequestException('This link is invalid or has expired');
+    }
+
+    return this.createSession(user);
+  }
+
   public async login(dto: LoginDto) {
     const user = await this.userService.findOneByUsername(dto.username);
 
-    if (!user) {
-      throw new NotFoundException('User with this username does not exist');
-    }
+    const isPasswordValid = await bcrypt.compare(
+      dto.password,
+      user?.password ?? DUMMY_PASSWORD_HASH,
+    );
 
-    const isPasswordValid = await bcrypt.compare(dto.password, user.password);
-
-    if (!isPasswordValid) {
-      throw new BadRequestException('Invalid username or password!');
+    // * the same answer for an unknown username and a wrong password
+    if (!user || !isPasswordValid) {
+      throw new BadRequestException('Invalid username or password');
     }
 
     // * checked after the password, so only the owner learns the account is unconfirmed

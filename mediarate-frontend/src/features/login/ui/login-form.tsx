@@ -2,11 +2,13 @@
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { FieldGroup } from "@/src/shared/components/ui/field";
 import { FormTextField } from "@/src/shared/components/form/form-text-field";
 import { Typography } from "@/src/shared/components/typography";
 import { Button } from "@/src/shared/components/ui/button";
 import { capitalize } from "@/src/shared/lib/utils/string-utils";
+import { ROUTES } from "@/src/shared/const/routes";
 import { useLogin } from "../hooks/useLogin";
 import { LoginFormValues, loginSchema } from "../model/login-schema";
 
@@ -35,10 +37,16 @@ export function LoginForm({ onUnverified }: LoginFormProps) {
           control={form.control}
           name="password"
           label="Password"
-          autoComplete="new-password"
+          autoComplete="current-password"
           type="password"
           placeholder="Your password..."
         />
+        <Link
+          href={ROUTES.forgotPassword()}
+          className="-mt-3 self-end text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        >
+          Forgot password?
+        </Link>
 
         {error && (
           <Typography variant={"p"} className="text-destructive">

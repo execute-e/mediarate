@@ -10,8 +10,14 @@ export const RESEND_VERIFICATION_THROTTLE = {
   default: { ttl: hours(1), limit: 5 },
 };
 
-// * the token is 256 random bits, guessing is pointless; this only stops floods
-export const VERIFY_EMAIL_THROTTLE = {
+// * each request may send an email
+export const FORGOT_PASSWORD_THROTTLE = {
+  default: { ttl: hours(1), limit: 5 },
+};
+
+// * the token is 256 random bits, guessing is pointless; this only stops floods.
+// * used for every link from an email
+export const EMAIL_LINK_THROTTLE = {
   default: { ttl: minutes(1), limit: 10 },
 };
 

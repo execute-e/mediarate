@@ -6,7 +6,7 @@ import { resetDb } from '@test/helpers/reset-db';
 import { captureMail } from '@test/helpers/capture-mail';
 import { REFRESH_TOKEN_COOKIE_NAME } from '@/core/modules/auth/const/cookies';
 import {
-  EMAIL_VERIFICATION_RESEND_COOLDOWN_MS,
+  EMAIL_RESEND_COOLDOWN_MS,
   EMAIL_VERIFICATION_TTL_MS,
 } from '@/core/modules/auth/const/tokens';
 import { SignupCleanupService } from '@/core/modules/auth/services/signup-cleanup.service';
@@ -138,7 +138,7 @@ describe('email verification', () => {
     await resend().expect(204);
     expect(mail.sent()).toHaveLength(1);
 
-    await ageSignup(EMAIL_VERIFICATION_RESEND_COOLDOWN_MS + 1000);
+    await ageSignup(EMAIL_RESEND_COOLDOWN_MS + 1000);
     await resend().expect(204);
     expect(mail.sent()).toHaveLength(2);
 

@@ -8,6 +8,7 @@ import {
   LoginPayload,
   RegisterPayload,
   RegisterResponse,
+  ResetPasswordPayload,
   SessionUser,
 } from "../../../shared/api/types/types";
 
@@ -32,6 +33,25 @@ export async function resendVerification(username: string) {
   return nestApi.post<void>(BACKEND_ROUTES.resendVerification(), {
     json: { username },
   });
+}
+
+// * the answer is the same whether the email is registered or not
+export async function requestPasswordReset(email: string) {
+  return nestApi.post<void>(BACKEND_ROUTES.forgotPassword(), {
+    json: { email },
+  });
+}
+
+// * through next: the new password logs in, so the session cookies are set there
+export async function resetPassword(
+  payload: ResetPasswordPayload,
+): Promise<SessionUser> {
+  const { user, accessToken } = await nextApi.post<AuthResponse>(
+    ROUTES.apiResetPassword(),
+    { json: payload },
+  );
+  useAuthStore.getState().setAccessToken(accessToken);
+  return user;
 }
 
 export async function login(payload: LoginPayload): Promise<SessionUser> {

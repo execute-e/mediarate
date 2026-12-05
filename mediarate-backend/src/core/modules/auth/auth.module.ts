@@ -9,6 +9,7 @@ import { RefreshTokenService } from './services/refresh-token.service';
 import { MailModule } from '../mail/mail.module';
 import { EmailVerificationService } from './services/email-verification.service';
 import { SignupCleanupService } from './services/signup-cleanup.service';
+import { PasswordResetService } from './services/password-reset.service';
 
 @Module({
   imports: [MyJwtModule, UserModule, MailModule],
@@ -20,6 +21,7 @@ import { SignupCleanupService } from './services/signup-cleanup.service';
     RefreshTokenService,
     EmailVerificationService,
     SignupCleanupService,
+    PasswordResetService,
   ],
   exports: [AuthService],
 })

@@ -1,6 +1,6 @@
 {
   "rootDir": "..",
-  "roots": ["<rootDir>/src"],
+  "roots": ["<rootDir>/test"],
   "moduleFileExtensions": ["js", "json", "ts"],
   "moduleNameMapper": {
     "^@/(.*)$": "<rootDir>/src/$1",

@@ -1,6 +1,9 @@
+"use client";
+
 import { RatingValue } from "@/src/shared/components/rating-value";
 import { Typography } from "@/src/shared/components/typography";
 import { ROUTES } from "@/src/shared/const/routes";
+import { useIsHydrated } from "@/src/shared/lib/hooks/use-is-hydrated";
 import { cn } from "cn";
 import Link from "next/link";
 import { ReactNode } from "react";
@@ -29,6 +32,7 @@ export function ReviewCard({
   className,
 }: ReviewCardProps) {
   const { user } = review;
+  const isHydrated = useIsHydrated();
 
   return (
     <article
@@ -49,7 +53,9 @@ export function ReviewCard({
             </Link>
           )}
           <span className="text-xs text-muted-foreground">
-            {formatReviewDate(review.createdAt)}
+            <time dateTime={review.createdAt}>
+              {formatReviewDate(review.createdAt, { utc: !isHydrated })}
+            </time>
             {isReviewEdited(review) && " · edited"}
           </span>
         </div>

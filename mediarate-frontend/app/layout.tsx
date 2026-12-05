@@ -9,6 +9,12 @@ import { cookies } from "next/headers";
 import { ACCESS_TOKEN_COOKIE_NAME } from "@/src/shared/api/const/cookies-const";
 import { getSession } from "@/src/entities/session";
 import { ApiError } from "@/src/shared/api/lib/api-error";
+import {
+  BASE_OPEN_GRAPH,
+  getSiteUrl,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+} from "@/src/shared/const/site";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -22,10 +28,20 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Mediarate",
-  description: "Mediarate",
-};
+// * icons and the default preview image come from the files next to this one:
+// * favicon.ico, icon.svg, apple-icon.png, opengraph-image.tsx
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    metadataBase: new URL(getSiteUrl()),
+    title: {
+      template: `%s · ${SITE_NAME}`,
+      default: `${SITE_NAME} · Rate movies and TV shows`,
+    },
+    description: SITE_DESCRIPTION,
+    openGraph: { ...BASE_OPEN_GRAPH, description: SITE_DESCRIPTION },
+    twitter: { card: "summary_large_image" },
+  };
+}
 
 async function loadSession() {
   try {

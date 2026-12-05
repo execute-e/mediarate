@@ -6,7 +6,8 @@ set -euo pipefail
 COMPOSE_FILE=docker-compose.prod.yml
 # TAG of the version that is running now
 RELEASE_FILE=.release
-LONG_RUNNING=(postgres backend frontend caddy)
+# every service that keeps running. start() uses --no-deps, so one missing here is never started
+LONG_RUNNING=(postgres redis backend frontend caddy)
 # the previous version. global, because the exit trap also needs it
 old=""
 
@@ -62,7 +63,8 @@ main() {
   compose run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile
 
   echo "Running migrations"
-  compose up -d --no-build --wait postgres
+  # redis too: the backend needs it as soon as it starts
+  compose up -d --no-build --wait postgres redis
   if ! compose run --rm --no-deps migrate; then
     cat >&2 <<HINT
 The migration failed, the old version is still running.

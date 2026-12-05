@@ -30,3 +30,16 @@ services:
       interval: 1s
       timeout: 3s
       retries: 30
+
+  redis:
+    image: redis:8-alpine
+    container_name: mediarate_redis_test
+    # * nothing is saved to disk: jobs disappear with the container
+    command: ['redis-server', '--save', '', '--appendonly', 'no']
+    ports:
+      - '127.0.0.1:6381:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 1s
+      timeout: 3s
+      retries: 30

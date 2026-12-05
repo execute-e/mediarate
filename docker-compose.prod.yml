@@ -29,6 +29,23 @@ services:
       timeout: 3s
       retries: 12
 
+  # background jobs (bullmq): emails and scheduled tasks
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    logging: *logging
+    # * appendonly: queued jobs survive a restart
+    command: ['redis-server', '--appendonly', 'yes']
+    volumes:
+      - redisdata:/data
+    # no ports and no password: reachable only from the backend's network
+    networks: [db]
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
   # updates the tables and exits
   migrate:
     image: ${REGISTRY:-ghcr.io/execute-e}/mediarate-migrate:${TAG:-local}
@@ -53,6 +70,7 @@ services:
     environment:
       PORT: 8080
       DB_URL: *db-url
+      REDIS_URL: redis://redis:6379
       BASE_URL: https://${DOMAIN:?}
       ALLOWED_ORIGIN: https://${DOMAIN:?}
       # * links in emails lead here
@@ -70,6 +88,8 @@ services:
       # a failed migration must not let the new version start
       migrate:
         condition: service_completed_successfully
+      redis:
+        condition: service_healthy
     healthcheck:
       test:
         - CMD
@@ -137,6 +157,7 @@ services:
 
 volumes:
   pgdata:
+  redisdata:
   uploads:
   caddy_data:
   caddy_config:

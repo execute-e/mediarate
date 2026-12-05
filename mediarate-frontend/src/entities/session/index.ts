@@ -2,6 +2,8 @@ export {
   register,
   verifyEmail,
   resendVerification,
+  requestPasswordReset,
+  resetPassword,
   login,
   logout,
   getSession,

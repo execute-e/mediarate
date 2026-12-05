@@ -55,6 +55,10 @@ services:
       DB_URL: *db-url
       BASE_URL: https://${DOMAIN:?}
       ALLOWED_ORIGIN: https://${DOMAIN:?}
+      # * links in emails lead here
+      SITE_URL: https://${DOMAIN:?}
+      RESEND_API_KEY: ${RESEND_API_KEY:?}
+      MAIL_FROM: 'Mediarate <no-reply@${DOMAIN:?}>'
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?}
       INTERNAL_PROXY_SECRET: ${INTERNAL_PROXY_SECRET:?}

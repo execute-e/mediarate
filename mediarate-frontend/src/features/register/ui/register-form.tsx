@@ -1,7 +1,7 @@
 "use client";
 
 import { useForm } from "react-hook-form";
-import { useRegister } from "../hooks/useRegister";
+import { RegisteredUser, useRegister } from "../hooks/useRegister";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { RegisterFormValues, registerSchema } from "../model/register-schema";
 import { FieldGroup } from "@/src/shared/components/ui/field";
@@ -10,8 +10,12 @@ import { Typography } from "@/src/shared/components/typography";
 import { Button } from "@/src/shared/components/ui/button";
 import { capitalize } from "@/src/shared/lib/utils/string-utils";
 
-export function RegisterForm() {
-  const { mutate: register, isPending, error } = useRegister();
+interface RegisterFormProps {
+  onRegistered: (user: RegisteredUser) => void;
+}
+
+export function RegisterForm({ onRegistered }: RegisterFormProps) {
+  const { mutate: register, isPending, error } = useRegister(onRegistered);
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: { email: "", username: "", password: "" },

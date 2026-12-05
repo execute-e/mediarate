@@ -26,6 +26,10 @@ export class UserService {
     });
   }
 
+  public async markEmailVerified(id: string) {
+    return this.userRepository.update(id, { emailVerifiedAt: new Date() });
+  }
+
   public async findOneById(id: string) {
     return this.userRepository.findById(id);
   }
@@ -74,8 +78,9 @@ export class UserService {
   }
 
   public async getUserProfile(username: string) {
+    // * an unconfirmed signup has no public profile yet
     const user = await this.userRepository.findOneWithSelect(
-      { username },
+      { username, emailVerifiedAt: { not: null } },
       USER_PUBLIC_PROFILE_SELECT,
     );
 

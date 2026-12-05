@@ -1,8 +1,11 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { CreateUserDto } from '../../user/dto/request/create-user.dto';
@@ -13,12 +16,18 @@ import { UserAuthPayload } from '../../jwt/types/user-auth-payload';
 import { PASSWORD_CRYPT_SALT } from '../const/passwd';
 import { RefreshTokenService } from './refresh-token.service';
 import { User } from '@/generated/prisma/client';
+import { AuthRepository } from '../auth.repository';
+import { EmailVerificationService } from './email-verification.service';
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   public constructor(
     private readonly userService: UserService,
     private readonly refreshTokenService: RefreshTokenService,
+    private readonly authRepository: AuthRepository,
+    private readonly emailVerificationService: EmailVerificationService,
   ) {}
 
   // # method that creates session and extracting password from user object (used in register() and login())
@@ -41,7 +50,13 @@ export class AuthService {
     };
   }
 
+  // * no session yet: the account works only after the link from the email is opened
   public async register(dto: CreateUserDto) {
+    // * an abandoned signup with the same email or username shouldn't block a new one
+    await this.authRepository.deleteAbandonedSignups({
+      OR: [{ email: dto.email }, { username: dto.username }],
+    });
+
     const [email, username] = await Promise.all([
       this.userService.findOneByEmail(dto.email),
       this.userService.findOneByUsername(dto.username),
@@ -62,7 +77,33 @@ export class AuthService {
       password: hashedPassword,
     });
 
+    try {
+      await this.emailVerificationService.sendLink(user);
+    } catch (e) {
+      // * without the email there is no way to finish the signup,
+      // * so undo it: trying again mustn't fail with "already exists"
+      this.logger.error(`Failed to send the confirmation email: ${String(e)}`);
+      await this.userService.delete(user.id);
+      throw new ServiceUnavailableException(
+        "Couldn't send the confirmation email, try again later",
+      );
+    }
+
+    return { email: user.email };
+  }
+
+  public async verifyEmail(token: string) {
+    const user = await this.emailVerificationService.verify(token);
+
+    if (!user) {
+      throw new BadRequestException('This link is invalid or has expired');
+    }
+
     return this.createSession(user);
+  }
+
+  public async resendVerification(username: string) {
+    await this.emailVerificationService.resend(username);
   }
 
   public async login(dto: LoginDto) {
@@ -76,6 +117,13 @@ export class AuthService {
 
     if (!isPasswordValid) {
       throw new BadRequestException('Invalid username or password!');
+    }
+
+    // * checked after the password, so only the owner learns the account is unconfirmed
+    if (!user.emailVerifiedAt) {
+      throw new ForbiddenException(
+        'Confirm your email first, the link is in the email we sent you',
+      );
     }
 
     return this.createSession(user);

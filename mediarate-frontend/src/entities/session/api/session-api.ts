@@ -7,18 +7,31 @@ import {
   AuthResponse,
   LoginPayload,
   RegisterPayload,
+  RegisterResponse,
   SessionUser,
 } from "../../../shared/api/types/types";
 
-export async function register(payload: RegisterPayload): Promise<SessionUser> {
+// * no session yet: the account works after the link from the email is opened
+export async function register(payload: RegisterPayload) {
+  return nestApi.post<RegisterResponse>(BACKEND_ROUTES.register(), {
+    json: payload,
+  });
+}
+
+// * through next: the session cookies are set there, as on login
+export async function verifyEmail(token: string): Promise<SessionUser> {
   const { user, accessToken } = await nextApi.post<AuthResponse>(
-    ROUTES.apiRegister(),
-    {
-      json: payload,
-    },
+    ROUTES.apiVerifyEmail(),
+    { json: { token } },
   );
   useAuthStore.getState().setAccessToken(accessToken);
   return user;
+}
+
+export async function resendVerification(username: string) {
+  return nestApi.post<void>(BACKEND_ROUTES.resendVerification(), {
+    json: { username },
+  });
 }
 
 export async function login(payload: LoginPayload): Promise<SessionUser> {

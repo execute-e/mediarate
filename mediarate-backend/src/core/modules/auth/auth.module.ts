@@ -6,11 +6,21 @@ import { MyJwtModule } from '../jwt/my-jwt.module';
 import { AuthRepository } from './auth.repository';
 import { CookieService } from './services/cookie.service';
 import { RefreshTokenService } from './services/refresh-token.service';
+import { MailModule } from '../mail/mail.module';
+import { EmailVerificationService } from './services/email-verification.service';
+import { SignupCleanupService } from './services/signup-cleanup.service';
 
 @Module({
-  imports: [MyJwtModule, UserModule],
+  imports: [MyJwtModule, UserModule, MailModule],
   controllers: [AuthController],
-  providers: [AuthRepository, AuthService, CookieService, RefreshTokenService],
+  providers: [
+    AuthRepository,
+    AuthService,
+    CookieService,
+    RefreshTokenService,
+    EmailVerificationService,
+    SignupCleanupService,
+  ],
   exports: [AuthService],
 })
 export class AuthModule {}

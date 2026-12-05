@@ -1,8 +1,11 @@
 import {
   getMediaById,
   getReleaseYear,
+  isNotFoundError,
   MEDIA_TYPE_LABELS,
+  MediaApi,
 } from "@/src/entities/media";
+import { ReviewApi } from "@/src/entities/review";
 import { ROUTES } from "@/src/shared/const/routes";
 import {
   BASE_OPEN_GRAPH,
@@ -11,16 +14,25 @@ import {
   toMetaDescription,
 } from "@/src/shared/const/site";
 import { MediaPage } from "@/src/views/media-page";
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from "@tanstack/react-query";
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { cache } from "react";
 
-// * the title and the poster for search engines and link previews.
-// * the page itself loads the media in the browser
+// * generateMetadata and the page share one request to the backend
+const loadMedia = cache(getMediaById);
+
+// * the title and the poster for search engines and link previews
 export async function generateMetadata({
   params,
 }: PageProps<"/media/[id]">): Promise<Metadata> {
   const { id } = await params;
   // * a 404 or an error is shown by the page, the tags just stay default
-  const media = await getMediaById(id).catch(() => null);
+  const media = await loadMedia(id).catch(() => null);
   if (!media) return {};
 
   const year = getReleaseYear(media.releaseDate);
@@ -49,9 +61,36 @@ export async function generateMetadata({
   };
 }
 
+// * the media and the first page of reviews come in the html, so search engines
+// * see the text and the page shows up without loading skeletons.
+// * the client components pick the data up from the query cache
 export default async function MediaRoutePage({
   params,
 }: PageProps<"/media/[id]">) {
   const { id } = await params;
-  return <MediaPage id={id} />;
+  const queryClient = new QueryClient();
+
+  // * a failed prefetch is left out, the browser then loads the reviews itself
+  const reviewsPrefetch = queryClient.prefetchInfiniteQuery(
+    ReviewApi.listInfiniteQueryOptions(id),
+  );
+
+  try {
+    queryClient.setQueryData(
+      MediaApi.byIdQueryOptions(id).queryKey,
+      await loadMedia(id),
+    );
+  } catch (e) {
+    // * a real 404 status instead of a 200 page that says "not found"
+    if (isNotFoundError(e)) notFound();
+    // * any other error: the browser retries and shows it if it fails again
+  }
+
+  await reviewsPrefetch;
+
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <MediaPage id={id} />
+    </HydrationBoundary>
+  );
 }

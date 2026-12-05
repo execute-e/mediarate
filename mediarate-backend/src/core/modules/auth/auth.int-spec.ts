@@ -3,6 +3,7 @@ import request from 'supertest';
 import { PrismaService } from '@/config/db/PrismaService/prisma.service';
 import { createTestApp } from '@test/create-test-app';
 import { resetDb } from '@test/reset-db';
+import { captureMail } from '@test/capture-mail';
 import { REFRESH_TOKEN_COOKIE_NAME } from './const/cookies';
 import { REFRESH_TOKEN_REUSE_GRACE_MS } from './const/tokens';
 
@@ -15,12 +16,14 @@ const USER = {
 describe('auth', () => {
   let app: NestExpressApplication;
   let prisma: PrismaService;
+  let mail: ReturnType<typeof captureMail>;
   let testNumber = 0;
 
   // * starting the app is slow, so all the tests share one
   beforeAll(async () => {
     app = await createTestApp();
     prisma = app.get(PrismaService);
+    mail = captureMail(app);
   });
 
   beforeEach(async () => {
@@ -49,11 +52,14 @@ describe('auth', () => {
     return match?.[1] ?? '';
   }
 
+  // * a full signup: register, then open the link from the email
   async function register() {
+    await http().post('/api/v1/auth/register').send(USER).expect(201);
+
     const res = await http()
-      .post('/api/v1/auth/register')
-      .send(USER)
-      .expect(201);
+      .post('/api/v1/auth/verify-email')
+      .send({ token: mail.lastToken(USER.email) })
+      .expect(200);
     const { accessToken } = res.body as { accessToken: string };
 
     return { accessToken, refreshToken: getRefreshToken(res), json: res.text };
@@ -155,7 +161,7 @@ describe('auth', () => {
       email: USER.email,
     });
 
-    // * both responses as plain text: after register and the profile
+    // * both responses as plain text: after the signup and the profile
     for (const text of [json, profile.text]) {
       expect(text).not.toContain('password');
       expect(text).not.toContain('refreshToken');

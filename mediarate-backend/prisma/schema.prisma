@@ -24,9 +24,31 @@ model User {
   avatarUrl     String?
   bannerUrl     String?
   suggestedMedia Media[]
+  tokens        UserToken[]
+
+  // * null until the link from the email is opened, login is refused before that
+  emailVerifiedAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+enum UserTokenPurpose {
+  VERIFY_EMAIL
+}
+
+// * one-time links sent by email. only a sha-256 hash is stored,
+// * so a leaked database can't be used to open them
+model UserToken {
+  id        String           @id @default(uuid())
+  tokenHash String           @unique
+  purpose   UserTokenPurpose
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime         @default(now())
+
+  @@index([userId, purpose])
 }
 
 model RefreshToken {

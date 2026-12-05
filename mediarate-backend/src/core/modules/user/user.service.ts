@@ -30,6 +30,10 @@ export class UserService {
     return this.userRepository.update(id, { emailVerifiedAt: new Date() });
   }
 
+  public async updatePassword(id: string, passwordHash: string) {
+    return this.userRepository.update(id, { password: passwordHash });
+  }
+
   public async findOneById(id: string) {
     return this.userRepository.findById(id);
   }

@@ -35,6 +35,7 @@ model User {
 
 enum UserTokenPurpose {
   VERIFY_EMAIL
+  RESET_PASSWORD
 }
 
 // * one-time links sent by email. only a sha-256 hash is stored,

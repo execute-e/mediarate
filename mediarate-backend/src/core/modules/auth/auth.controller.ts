@@ -22,12 +22,15 @@ import { AuthResponse } from './dto/response/auth-response.dto';
 import { RegisterResponse } from './dto/response/register-response.dto';
 import { VerifyEmailDto } from './dto/request/verify-email.dto';
 import { ResendVerificationDto } from './dto/request/resend-verification.dto';
+import { ForgotPasswordDto } from './dto/request/forgot-password.dto';
+import { ResetPasswordDto } from './dto/request/reset-password.dto';
 import { Throttle } from '@nestjs/throttler';
 import {
+  EMAIL_LINK_THROTTLE,
+  FORGOT_PASSWORD_THROTTLE,
   LOGIN_THROTTLE,
   REGISTER_THROTTLE,
   RESEND_VERIFICATION_THROTTLE,
-  VERIFY_EMAIL_THROTTLE,
 } from '@/shared/const/throttle.const';
 
 @ApiTags('auth')
@@ -49,7 +52,7 @@ export class AuthController {
     return this.authService.register(dto);
   }
 
-  @Throttle(VERIFY_EMAIL_THROTTLE)
+  @Throttle(EMAIL_LINK_THROTTLE)
   @Post('verify-email')
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({
@@ -77,6 +80,36 @@ export class AuthController {
     @Body() dto: ResendVerificationDto,
   ): Promise<void> {
     await this.authService.resendVerification(dto.username);
+  }
+
+  @Throttle(FORGOT_PASSWORD_THROTTLE)
+  @Post('password/forgot')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse({
+    description:
+      'A reset link is sent if a confirmed account has this email. The answer is the same either way',
+  })
+  public async forgotPassword(@Body() dto: ForgotPasswordDto): Promise<void> {
+    await this.authService.forgotPassword(dto.email);
+  }
+
+  @Throttle(EMAIL_LINK_THROTTLE)
+  @Post('password/reset')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({
+    type: AuthResponse,
+    description: 'Password changed, other sessions ended, new session created',
+  })
+  public async resetPassword(
+    @Res({ passthrough: true }) res: Response,
+    @Body() dto: ResetPasswordDto,
+  ) {
+    const { refreshToken, ...data } = await this.authService.resetPassword(
+      dto.token,
+      dto.password,
+    );
+    this.cookieService.setRefreshToken(res, refreshToken);
+    return data;
   }
 
   @Throttle(LOGIN_THROTTLE)

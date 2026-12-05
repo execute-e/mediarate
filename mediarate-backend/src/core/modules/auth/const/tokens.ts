@@ -10,5 +10,8 @@ export const REFRESH_TOKEN_REUSE_GRACE_MS = 10 * 1000;
 // * links have all expired is deleted, see SignupCleanupService
 export const EMAIL_VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
 
-// * a new email at most once a minute per account, so the resend form can't flood a mailbox
-export const EMAIL_VERIFICATION_RESEND_COOLDOWN_MS = 60 * 1000;
+// * how long the link from the password reset email works
+export const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
+
+// * a new email of each kind at most once a minute per account, so the forms can't flood a mailbox
+export const EMAIL_RESEND_COOLDOWN_MS = 60 * 1000;

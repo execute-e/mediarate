@@ -1,5 +1,5 @@
 import { UserTokenPurpose } from '@/generated/prisma/enums';
-import { generateToken, hashToken } from '@/shared/utils/hash-token';
+import { generateToken, hashToken } from '@/shared/utils/token';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MailService } from '../../mail/mail.service';
@@ -7,7 +7,7 @@ import { verifyEmailTemplate } from '../../mail/templates/verify-email.template'
 import { UserService } from '../../user/user.service';
 import { AuthRepository } from '../auth.repository';
 import {
-  EMAIL_VERIFICATION_RESEND_COOLDOWN_MS,
+  EMAIL_RESEND_COOLDOWN_MS,
   EMAIL_VERIFICATION_TTL_MS,
 } from '../const/tokens';
 
@@ -49,7 +49,7 @@ export class EmailVerificationService {
       ...verifyEmailTemplate({
         displayName: user.displayName,
         link,
-        validForHours: EMAIL_VERIFICATION_TTL_MS / (60 * 60 * 1000),
+        validForMs: EMAIL_VERIFICATION_TTL_MS,
       }),
     });
   }
@@ -66,8 +66,7 @@ export class EmailVerificationService {
     );
     const sentRecently =
       latest &&
-      Date.now() - latest.createdAt.getTime() <
-        EMAIL_VERIFICATION_RESEND_COOLDOWN_MS;
+      Date.now() - latest.createdAt.getTime() < EMAIL_RESEND_COOLDOWN_MS;
     if (sentRecently) return;
 
     await this.sendLink(user);

@@ -1,19 +1,16 @@
 import { register } from "@/src/entities/session";
-import { useSessionActions } from "@/src/entities/session";
-import { ROUTES } from "@/src/shared/const/routes";
 import { useMutation } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
 
-export function useRegister() {
-  const { setSession } = useSessionActions();
-  const router = useRouter();
+export interface RegisteredUser {
+  username: string;
+  email: string;
+}
 
+// * no session after the signup: the user has to open the link from the email first
+export function useRegister(onRegistered: (user: RegisteredUser) => void) {
   const { mutate, isPending, error } = useMutation({
     mutationFn: register,
-    onSuccess: (user) => {
-      setSession(user);
-      router.push(ROUTES.home());
-    },
+    onSuccess: ({ email }, { username }) => onRegistered({ username, email }),
   });
 
   return { mutate, isPending, error };

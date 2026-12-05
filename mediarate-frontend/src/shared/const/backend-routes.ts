@@ -6,6 +6,7 @@ export const BACKEND_ROUTES = {
   login: () => "auth/login",
   logout: () => "auth/logout",
   refresh: () => "auth/refresh",
+  resendVerification: () => "auth/verify-email/resend",
 
   // * user
   getMe: () => "user/profile",

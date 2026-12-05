@@ -10,15 +10,19 @@ import { capitalize } from "@/src/shared/lib/utils/string-utils";
 import { useLogin } from "../hooks/useLogin";
 import { LoginFormValues, loginSchema } from "../model/login-schema";
 
-export function LoginForm() {
-  const { mutate: register, isPending, error } = useLogin();
+interface LoginFormProps {
+  onUnverified: (username: string) => void;
+}
+
+export function LoginForm({ onUnverified }: LoginFormProps) {
+  const { mutate: login, isPending, error } = useLogin(onUnverified);
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { username: "", password: "" },
   });
 
   return (
-    <form onSubmit={form.handleSubmit((values) => register(values))}>
+    <form onSubmit={form.handleSubmit((values) => login(values))}>
       <FieldGroup>
         <FormTextField
           control={form.control}

@@ -14,6 +14,8 @@ import { MediaModule } from './core/modules/media/media.module';
 
 import { ReviewModule } from './core/modules/review/review.module';
 import { HealthModule } from './core/modules/health/health.module';
+import { BullModule } from '@nestjs/bullmq';
+import { redisConnectionFromUrl } from './shared/utils/redis-connection';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -22,6 +24,17 @@ import { HealthModule } from './core/modules/health/health.module';
       ignoreEnvFile: !IS_DEV_ENV,
     }),
     PrismaModule,
+    BullModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        connection: {
+          ...redisConnectionFromUrl(config.getOrThrow<string>('REDIS_URL')),
+          // * without redis, adding a job fails right away instead of waiting
+          // * for it to come back while a request hangs. workers simply retry
+          enableOfflineQueue: false,
+        },
+      }),
+    }),
     ThrottlerModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({

@@ -15,8 +15,23 @@ services:
     networks:
       - mediarate_app
 
+  #* Queues (bullmq)
+  redis:
+    image: redis:8-alpine
+    container_name: mediarate_redis
+    restart: always
+    # * appendonly: queued jobs survive a restart
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      - '${REDIS_PORT}:6379'
+    volumes:
+      - redisdata:/data
+    networks:
+      - mediarate_app
+
 volumes:
   pgdata:
+  redisdata:
 
 networks:
   mediarate_app:

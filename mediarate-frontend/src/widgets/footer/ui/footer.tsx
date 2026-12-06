@@ -1,5 +1,7 @@
 import { ROUTES } from "@/src/shared/const/routes";
+import Image from "next/image";
 import Link from "next/link";
+import tmdbLogo from "../assets/tmdb-logo.svg";
 
 export function Footer() {
   return (
@@ -8,20 +10,36 @@ export function Footer() {
         <Link href={ROUTES.home()} className="font-semibold text-foreground">
           Mediarate
         </Link>
-        {/* * TMDB's terms require crediting them when using their API */}
-        <p>
-          Movie and TV data from{" "}
+        {/* * TMDB's terms require crediting them when using their API,
+            with one of their approved logos, less prominent than ours */}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
           <a
             href="https://www.themoviedb.org"
             target="_blank"
             rel="noopener noreferrer"
-            className="underline underline-offset-4 hover:text-foreground"
+            className="shrink-0"
           >
-            TMDB
+            <Image
+              src={tmdbLogo}
+              alt="TMDB"
+              className="h-3 w-auto"
+              unoptimized
+            />
           </a>
-          . This product uses the TMDB API but is not endorsed or certified by
-          TMDB.
-        </p>
+          <p>
+            Movie and TV data from{" "}
+            <a
+              href="https://www.themoviedb.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4 hover:text-foreground"
+            >
+              TMDB
+            </a>
+            . This product uses the TMDB API but is not endorsed or certified by
+            TMDB.
+          </p>
+        </div>
       </div>
     </footer>
   );

@@ -4,6 +4,12 @@ import { SuggestMediaDto } from './dto/request/suggest-media.dto';
 import { Prisma } from '@/generated/prisma/client';
 import { MEDIA_PUBLIC_SELECT, MEDIA_SORT_ORDER_BY } from './const/media.const';
 import { GetMediaListQuery } from './dto/request/get-media-list.dto';
+import { ExternalMediaResponseDto } from './dto/response/external-media-response.dto';
+
+type ExternalMediaData = Pick<
+  ExternalMediaResponseDto,
+  'title' | 'description' | 'imageUrl' | 'releaseDate' | 'externalRating'
+>;
 
 @Injectable()
 export class MediaRepository {
@@ -42,6 +48,44 @@ export class MediaRepository {
       data: dto,
       select: MEDIA_PUBLIC_SELECT,
     });
+  }
+
+  // * the oldest first, so nothing waits longer than the others
+  public findStale(syncedBefore: Date, limit: number) {
+    return this.prisma.media.findMany({
+      where: { syncedAt: { lt: syncedBefore } },
+      select: {
+        id: true,
+        type: true,
+        externalId: true,
+        title: true,
+        ratingCount: true,
+      },
+      orderBy: [{ syncedAt: 'asc' }, { id: 'asc' }],
+      take: limit,
+    });
+  }
+
+  public updateExternalData(id: string, data: ExternalMediaData) {
+    const { title, description, imageUrl, releaseDate, externalRating } = data;
+
+    return this.prisma.media.update({
+      where: { id },
+      data: {
+        title,
+        description,
+        imageUrl,
+        releaseDate,
+        externalRating,
+        syncedAt: new Date(),
+      },
+      select: { id: true },
+    });
+  }
+
+  // * reviews are deleted with it (ON DELETE CASCADE)
+  public deleteById(id: string) {
+    return this.prisma.media.delete({ where: { id }, select: { id: true } });
   }
 
   public async getList(query: GetMediaListQuery) {

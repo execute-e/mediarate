@@ -110,10 +110,13 @@ model Media {
   suggestedById String?
   suggestedBy User? @relation(fields: [suggestedById], references: [id], onDelete: SetNull)
 
+  // * when the TMDB data was last fetched. TMDB's terms allow keeping it for up to 6 months
+  syncedAt  DateTime @default(now())
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@unique([platform, type, externalId])
+  @@index([syncedAt])
   @@index([type, externalRating])
   @@index([type, averageRating])
   @@index([title(ops: raw("gin_trgm_ops"))], type: Gin)

@@ -12,16 +12,19 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/src/shared/components/ui/sidebar";
-import { isNavItemActive, MAIN_NAV } from "@/src/shared/const/navigation";
+import { MEDIA_NAV, MediaType } from "@/src/entities/media";
+import { isNavItemActive } from "@/src/shared/const/navigation";
 import { ROUTES } from "@/src/shared/const/routes";
-import { Clapperboard, Tv } from "lucide-react";
+import { BookOpen, Clapperboard, Tv, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const NAV_ICONS = {
-  Movies: Clapperboard,
-  "TV shows": Tv,
-} as const;
+// * Record<MediaType, ...>: TS demands an icon for every new media type
+const NAV_ICONS: Record<MediaType, LucideIcon> = {
+  MOVIE: Clapperboard,
+  TV: Tv,
+  MANGA: BookOpen,
+};
 
 export function AppSidebar() {
   const pathname = usePathname();
@@ -48,8 +51,8 @@ export function AppSidebar() {
             Discover
           </SidebarGroupLabel>
           <SidebarMenu className="gap-1">
-            {MAIN_NAV.map(({ label, href }, i) => {
-              const Icon = NAV_ICONS[label];
+            {MEDIA_NAV.map(({ type, label, href }, i) => {
+              const Icon = NAV_ICONS[type];
               return (
                 <SidebarMenuItem
                   key={href}

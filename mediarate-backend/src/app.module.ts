@@ -14,6 +14,7 @@ import { MediaModule } from './core/modules/media/media.module';
 
 import { ReviewModule } from './core/modules/review/review.module';
 import { HealthModule } from './core/modules/health/health.module';
+import { CacheModule } from './shared/cache/cache.module';
 import { BullModule } from '@nestjs/bullmq';
 import { redisConnectionFromUrl } from './shared/utils/redis-connection';
 @Module({
@@ -24,6 +25,7 @@ import { redisConnectionFromUrl } from './shared/utils/redis-connection';
       ignoreEnvFile: !IS_DEV_ENV,
     }),
     PrismaModule,
+    CacheModule,
     BullModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({

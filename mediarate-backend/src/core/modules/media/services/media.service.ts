@@ -12,6 +12,11 @@ import { SuggestMediaDto } from '../dto/request/suggest-media.dto';
 import { MediaRepository } from '../media.repository';
 import { isUniqueViolation } from '@/shared/utils/prisma-errors';
 import { GetMediaListQuery } from '../dto/request/get-media-list.dto';
+import { RedisCacheService } from '@/shared/cache/redis-cache.service';
+import {
+  MEDIA_LIST_CACHE_PREFIX,
+  MEDIA_LIST_CACHE_TTL_SECONDS,
+} from '../const/media.const';
 
 @Injectable()
 export class MediaService {
@@ -20,6 +25,7 @@ export class MediaService {
   public constructor(
     @Inject(MEDIA_PROVIDERS_KEY) providers: MediaProvider[],
     private readonly mediaRepository: MediaRepository,
+    private readonly cache: RedisCacheService,
   ) {
     this.providers = new Map(providers.map((p) => [p.type, p]));
   }
@@ -83,6 +89,33 @@ export class MediaService {
   }
 
   public async getList(query: GetMediaListQuery) {
+    // * a typed search is different almost every time, caching it would only
+    // * fill redis with keys nobody asks for again
+    if (query.search) return this.loadList(query);
+
+    return this.cache.getOrSet(
+      this.getListCacheKey(query),
+      MEDIA_LIST_CACHE_TTL_SECONDS,
+      () => this.loadList(query),
+    );
+  }
+
+  // * a fixed field order: the same query always gives the same key
+  private getListCacheKey(query: GetMediaListQuery) {
+    const { type, sort, page, limit, yearFrom, yearTo, minRating } = query;
+
+    return `${MEDIA_LIST_CACHE_PREFIX}${JSON.stringify([
+      type,
+      sort,
+      page,
+      limit,
+      yearFrom,
+      yearTo,
+      minRating,
+    ])}`;
+  }
+
+  private async loadList(query: GetMediaListQuery) {
     const { items, total } = await this.mediaRepository.getList(query);
 
     return {

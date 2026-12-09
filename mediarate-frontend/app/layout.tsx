@@ -46,7 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(getSiteUrl()),
     title: {
       template: `%s · ${SITE_NAME}`,
-      default: `${SITE_NAME} · Rate movies and TV shows`,
+      default: `${SITE_NAME} · Rate movies, TV shows and manga`,
     },
     description: SITE_DESCRIPTION,
     openGraph: { ...BASE_OPEN_GRAPH, description: SITE_DESCRIPTION },

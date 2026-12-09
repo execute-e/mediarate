@@ -41,7 +41,7 @@ export function MediaCatalog({ type }: MediaCatalogProps) {
 
   const emptyText = isFiltered
     ? "Nothing found"
-    : `No ${MEDIA_TYPE_LABELS[mediaType].plural.toLowerCase()} yet`;
+    : `No ${MEDIA_TYPE_LABELS[mediaType].pluralLower} yet`;
 
   return (
     <div className="flex flex-col gap-6">

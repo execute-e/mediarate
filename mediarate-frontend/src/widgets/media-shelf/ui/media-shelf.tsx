@@ -29,14 +29,14 @@ export function MediaShelf({ type }: MediaShelfProps) {
     limit: SHELF_SIZE,
   });
   const discoverHref = ROUTES.discoverByType(MEDIA_TYPE_TO_SLUG[type]);
-  const label = MEDIA_TYPE_LABELS[type].plural;
+  const label = MEDIA_TYPE_LABELS[type].pluralLower;
 
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-4">
         <Typography variant={"h3"} className="flex items-center gap-3">
           <span aria-hidden className="h-5 w-1 rounded-full bg-primary" />
-          Top rated {label.toLowerCase()}
+          Top rated {label}
         </Typography>
         <Link
           href={discoverHref}

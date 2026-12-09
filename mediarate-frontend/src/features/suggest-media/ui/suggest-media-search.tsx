@@ -1,6 +1,6 @@
 "use client";
 
-import { MediaType } from "@/src/entities/media";
+import { MEDIA_TYPE_SOURCES, MediaType } from "@/src/entities/media";
 import { Typography } from "@/src/shared/components/typography";
 import { Input } from "@/src/shared/components/ui/input";
 import { capitalize } from "@/src/shared/lib/utils/string-utils";
@@ -32,7 +32,7 @@ export function SuggestMediaSearch({
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search on TMDB..."
+        placeholder={`Search on ${MEDIA_TYPE_SOURCES[type]}...`}
         autoFocus
       />
 
@@ -76,7 +76,7 @@ export function SuggestMediaSearch({
               ))
             ) : (
               <Typography variant={"muted"} className="px-3 py-2">
-                Nothing found on TMDB
+                Nothing found on {MEDIA_TYPE_SOURCES[type]}
               </Typography>
             )}
           </div>

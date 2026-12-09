@@ -49,7 +49,7 @@ export function MediaPage({ id }: MediaPageProps) {
           </Link>
 
           <div className="flex flex-col gap-6 sm:flex-row sm:gap-8">
-            <div className="reveal relative aspect-2/3 w-40 shrink-0 overflow-hidden rounded-xl border border-border bg-muted shadow-xl shadow-foreground/10 sm:w-64">
+            <div className="reveal relative aspect-2/3 w-40 shrink-0 self-start overflow-hidden rounded-xl border border-border bg-muted shadow-xl shadow-foreground/10 sm:w-64">
               {data.imageUrl && (
                 <Image
                   src={data.imageUrl}

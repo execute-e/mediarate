@@ -39,6 +39,18 @@ export function Footer() {
             . This product uses the TMDB API but is not endorsed or certified by
             TMDB.
           </p>
+          <p>
+            Manga data from{" "}
+            <a
+              href="https://anilist.co"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4 hover:text-foreground"
+            >
+              AniList
+            </a>
+            .
+          </p>
         </div>
       </div>
     </footer>

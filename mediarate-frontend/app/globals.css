@@ -9,7 +9,13 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-display);
+  --font-display: var(--font-display-face), var(--font-sans);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-fade-up: fade-up 0.6s var(--ease-out-expo) both;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -40,6 +46,10 @@
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
   --color-rating: var(--rating);
+  --color-pop: var(--pop);
+  --color-pop-foreground: var(--pop-foreground);
+  --color-coral: var(--coral);
+  --color-hero: var(--hero);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -50,76 +60,107 @@
 }
 
 :root {
-  /* * neutrals share one cool slate hue (250), the brand color stays green (165) */
-  --background: oklch(0.985 0.004 250);
-  --foreground: oklch(0.2 0.02 250);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.02 250);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.02 250);
-  --primary: oklch(0.52 0.12 165);
-  --primary-foreground: oklch(0.98 0.02 166);
-  --secondary: oklch(0.96 0.006 250);
-  --secondary-foreground: oklch(0.25 0.02 250);
-  --muted: oklch(0.96 0.006 250);
-  --muted-foreground: oklch(0.5 0.02 250);
-  --accent: oklch(0.95 0.008 250);
-  --accent-foreground: oklch(0.25 0.02 250);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.91 0.008 250);
-  --input: oklch(0.91 0.008 250);
-  --ring: oklch(0.52 0.12 165);
-  /* * star ratings, darker in light theme to stay readable on white */
-  --rating: oklch(0.56 0.14 58);
-  --chart-1: oklch(0.845 0.143 164.978);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.596 0.145 163.225);
-  --chart-4: oklch(0.508 0.118 165.612);
-  --chart-5: oklch(0.432 0.095 166.913);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.97 0.006 250);
-  --sidebar-foreground: oklch(0.2 0.02 250);
-  --sidebar-primary: oklch(0.52 0.12 165);
-  --sidebar-primary-foreground: oklch(0.98 0.02 166);
-  --sidebar-accent: oklch(0.94 0.008 250);
-  --sidebar-accent-foreground: oklch(0.25 0.02 250);
-  --sidebar-border: oklch(0.91 0.008 250);
-  --sidebar-ring: oklch(0.52 0.12 165);
+  /* * neutrals are tinted violet (hue 285-295), the brand is electric violet,
+     --pop (sun yellow) and --coral are the accents */
+  --background: oklch(0.975 0.014 295);
+  --foreground: oklch(0.2 0.06 285);
+  --card: oklch(0.995 0.006 295);
+  --card-foreground: oklch(0.2 0.06 285);
+  --popover: oklch(1 0.004 295);
+  --popover-foreground: oklch(0.2 0.06 285);
+  --primary: oklch(0.54 0.25 285);
+  --primary-foreground: oklch(0.99 0.01 290);
+  --secondary: oklch(0.94 0.035 295);
+  --secondary-foreground: oklch(0.28 0.08 285);
+  --muted: oklch(0.945 0.025 295);
+  --muted-foreground: oklch(0.48 0.05 285);
+  --accent: oklch(0.92 0.055 295);
+  --accent-foreground: oklch(0.28 0.1 285);
+  --destructive: oklch(0.58 0.24 25);
+  --border: oklch(0.89 0.03 295);
+  --input: oklch(0.89 0.03 295);
+  --ring: oklch(0.54 0.25 285);
+  --rating: oklch(0.64 0.17 62);
+  --pop: oklch(0.88 0.18 95);
+  --pop-foreground: oklch(0.25 0.06 80);
+  --coral: oklch(0.7 0.2 22);
+  --hero: oklch(0.5 0.25 285);
+  --chart-1: oklch(0.8 0.16 295);
+  --chart-2: oklch(0.7 0.2 290);
+  --chart-3: oklch(0.6 0.24 285);
+  --chart-4: oklch(0.5 0.22 285);
+  --chart-5: oklch(0.4 0.18 285);
+  --radius: 0.75rem;
+  /* * the sidebar stays deep ink-violet in both themes */
+  --sidebar: oklch(0.25 0.1 285);
+  --sidebar-foreground: oklch(0.95 0.025 292);
+  --sidebar-primary: oklch(0.88 0.18 95);
+  --sidebar-primary-foreground: oklch(0.25 0.06 80);
+  --sidebar-accent: oklch(0.34 0.13 285);
+  --sidebar-accent-foreground: oklch(0.99 0.01 290);
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: oklch(0.88 0.18 95);
 }
 
 .dark {
-  --background: oklch(0.235 0.022 250);
-  --foreground: oklch(0.95 0.006 250);
-  --card: oklch(0.27 0.024 250);
-  --card-foreground: oklch(0.95 0.006 250);
-  --popover: oklch(0.27 0.024 250);
-  --popover-foreground: oklch(0.95 0.006 250);
-  --primary: oklch(0.7 0.14 165);
-  --primary-foreground: oklch(0.2 0.04 165);
-  --secondary: oklch(0.3 0.022 250);
-  --secondary-foreground: oklch(0.95 0.006 250);
-  --muted: oklch(0.3 0.022 250);
-  --muted-foreground: oklch(0.72 0.02 250);
-  --accent: oklch(0.32 0.024 250);
-  --accent-foreground: oklch(0.95 0.006 250);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 9%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.7 0.14 165);
-  --rating: oklch(0.83 0.15 82);
-  --chart-1: oklch(0.845 0.143 164.978);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.596 0.145 163.225);
-  --chart-4: oklch(0.508 0.118 165.612);
-  --chart-5: oklch(0.432 0.095 166.913);
-  --sidebar: oklch(0.215 0.022 250);
-  --sidebar-foreground: oklch(0.95 0.006 250);
-  --sidebar-primary: oklch(0.7 0.14 165);
-  --sidebar-primary-foreground: oklch(0.2 0.04 165);
-  --sidebar-accent: oklch(0.3 0.022 250);
-  --sidebar-accent-foreground: oklch(0.95 0.006 250);
-  --sidebar-border: oklch(1 0 0 / 9%);
-  --sidebar-ring: oklch(0.7 0.14 165);
+  --background: oklch(0.19 0.05 285);
+  --foreground: oklch(0.96 0.015 292);
+  --card: oklch(0.24 0.065 285);
+  --card-foreground: oklch(0.96 0.015 292);
+  --popover: oklch(0.25 0.07 285);
+  --popover-foreground: oklch(0.96 0.015 292);
+  --primary: oklch(0.72 0.2 295);
+  --primary-foreground: oklch(0.18 0.06 285);
+  --secondary: oklch(0.3 0.08 285);
+  --secondary-foreground: oklch(0.96 0.015 292);
+  --muted: oklch(0.29 0.07 285);
+  --muted-foreground: oklch(0.74 0.06 290);
+  --accent: oklch(0.34 0.1 285);
+  --accent-foreground: oklch(0.96 0.015 292);
+  --destructive: oklch(0.7 0.2 22);
+  --border: oklch(0.7 0.1 290 / 18%);
+  --input: oklch(0.7 0.1 290 / 24%);
+  --ring: oklch(0.72 0.2 295);
+  --rating: oklch(0.85 0.16 88);
+  --hero: oklch(0.4 0.22 285);
+  --sidebar: oklch(0.155 0.055 285);
+  --sidebar-accent: oklch(0.27 0.1 285);
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--tilt, 0deg));
+  }
+  50% {
+    transform: translateY(-8px) rotate(var(--tilt, 0deg));
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 @layer base {
@@ -134,5 +175,80 @@
   }
   html {
     @apply font-sans;
+    scroll-behavior: smooth;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 30%, transparent);
+  }
+  /* * thin, quiet scrollbars for the horizontal shelves */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--foreground) 20%, transparent)
+      transparent;
+  }
+  /* * a faint paper grain: a texture, not a gradient */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .dark body::before {
+    opacity: 0.05;
+    mix-blend-mode: soft-light;
+  }
+}
+
+@layer utilities {
+  /* * staggered entrance: set --i on each child */
+  .reveal {
+    animation: fade-up 0.7s var(--ease-out-expo) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+  /* * hand-drawn marker line under a word */
+  .marker {
+    position: relative;
+    white-space: nowrap;
+  }
+  .marker::after {
+    content: "";
+    position: absolute;
+    left: -2%;
+    right: -2%;
+    bottom: 0.04em;
+    height: 0.32em;
+    z-index: -1;
+    opacity: 0.85;
+    border-radius: 2px;
+    background: var(--pop);
+    transform-origin: left;
+    animation: draw 0.9s 0.5s var(--ease-out-expo) both;
+  }
+  /* * link with an underline that grows from the left */
+  .link-underline {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px
+      no-repeat;
+    transition: background-size 0.35s var(--ease-out-expo);
+  }
+  .link-underline:hover,
+  .group:hover .link-underline {
+    background-size: 100% 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

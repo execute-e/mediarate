@@ -42,14 +42,14 @@ export function MediaPage({ id }: MediaPageProps) {
         <div className="flex flex-col gap-6">
           <Link
             href={ROUTES.discoverByType(MEDIA_TYPE_TO_SLUG[data.type])}
-            className="flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+            className="group flex w-fit items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
-            <ArrowLeft className="size-4" />
+            <ArrowLeft className="size-4 transition-transform duration-300 ease-(--ease-out-expo) group-hover:-translate-x-1" />
             {MEDIA_TYPE_LABELS[data.type].plural}
           </Link>
 
           <div className="flex flex-col gap-6 sm:flex-row sm:gap-8">
-            <div className="relative aspect-2/3 w-40 shrink-0 overflow-hidden rounded-md border border-border bg-muted sm:w-64">
+            <div className="reveal relative aspect-2/3 w-40 shrink-0 overflow-hidden rounded-xl border border-border bg-muted shadow-xl shadow-foreground/10 sm:w-64">
               {data.imageUrl && (
                 <Image
                   src={data.imageUrl}
@@ -62,7 +62,7 @@ export function MediaPage({ id }: MediaPageProps) {
               )}
             </div>
 
-            <div className="flex flex-col gap-5">
+            <div className="reveal flex flex-col gap-5 [--i:2]">
               <div className="flex flex-col gap-1">
                 <Typography variant={"h2"}>{data.title}</Typography>
                 <Typography variant={"muted"}>

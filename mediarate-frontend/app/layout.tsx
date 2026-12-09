@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import {
+  Space_Grotesk,
+  Geist,
+  Geist_Mono,
+  Inter,
+} from "next/font/google";
 import "./globals.css";
 import { cn } from "@/src/shared/lib/cookie/cookie-utils";
 import { Providers } from "./providers";
@@ -17,6 +22,12 @@ import {
 } from "@/src/shared/const/site";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
+
+// * display face for headings and the logo, body text stays Inter
+const display = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-display-face",
+});
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -72,6 +83,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         geistMono.variable,
         "font-sans",
         inter.variable,
+        display.variable,
       )}
       suppressHydrationWarning
     >

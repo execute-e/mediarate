@@ -34,13 +34,16 @@ export function MediaShelf({ type }: MediaShelfProps) {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-4">
-        <Typography variant={"h3"}>Top rated {label.toLowerCase()}</Typography>
+        <Typography variant={"h3"} className="flex items-center gap-3">
+          <span aria-hidden className="h-5 w-1 rounded-full bg-primary" />
+          Top rated {label.toLowerCase()}
+        </Typography>
         <Link
           href={discoverHref}
-          className="flex shrink-0 items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          className="group flex shrink-0 items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           See all
-          <ArrowRight className="size-4" />
+          <ArrowRight className="size-4 transition-transform duration-300 ease-(--ease-out-expo) group-hover:translate-x-1" />
         </Link>
       </div>
 
@@ -61,9 +64,13 @@ export function MediaShelf({ type }: MediaShelfProps) {
       {data &&
         (data.items.length > 0 ? (
           // * one horizontally scrollable row, snapping card by card
-          <div className="-mx-1 flex snap-x gap-4 overflow-x-auto px-1 pb-3">
-            {data.items.map((media) => (
-              <div key={media.id} className={SHELF_ITEM_CLASS}>
+          <div className="-mx-1 flex snap-x gap-4 overflow-x-auto px-1 pt-2 pb-4">
+            {data.items.map((media, i) => (
+              <div
+                key={media.id}
+                className={`reveal ${SHELF_ITEM_CLASS}`}
+                style={{ "--i": i } as React.CSSProperties}
+              >
                 <MediaCard media={media} />
               </div>
             ))}

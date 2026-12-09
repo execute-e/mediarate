@@ -14,7 +14,10 @@ export function LatestReviews() {
 
   return (
     <section className="flex flex-col gap-4">
-      <Typography variant={"h3"}>Latest reviews</Typography>
+      <Typography variant={"h3"} className="flex items-center gap-3">
+        <span aria-hidden className="h-5 w-1 rounded-full bg-primary" />
+        Latest reviews
+      </Typography>
 
       {isLoading && (
         <div className="grid gap-4 md:grid-cols-2">
@@ -33,20 +36,25 @@ export function LatestReviews() {
       {data &&
         (data.length > 0 ? (
           <div className="grid gap-4 md:grid-cols-2">
-            {data.map((review) => (
-              <ReviewWithMediaCard
+            {data.map((review, i) => (
+              <div
                 key={review.id}
-                review={review}
-                avatar={<UserAvatar userData={review.user} size="sm" />}
-                actions={
-                  <AdminDeleteReviewButton
-                    mediaId={review.media.id}
-                    reviewId={review.id}
-                    authorUsername={review.user.username}
-                  />
-                }
-                clampContent
-              />
+                className="reveal rounded-xl border bg-card p-3 transition-[transform,box-shadow] duration-300 ease-(--ease-out-expo) hover:-translate-y-0.5 hover:shadow-md"
+                style={{ "--i": i } as React.CSSProperties}
+              >
+                <ReviewWithMediaCard
+                  review={review}
+                  avatar={<UserAvatar userData={review.user} size="sm" />}
+                  actions={
+                    <AdminDeleteReviewButton
+                      mediaId={review.media.id}
+                      reviewId={review.id}
+                      authorUsername={review.user.username}
+                    />
+                  }
+                  clampContent
+                />
+              </div>
             ))}
           </div>
         ) : (

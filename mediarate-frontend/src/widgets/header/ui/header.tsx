@@ -25,12 +25,21 @@ export function Header({ user }: HeaderProps) {
   const isSearchOpen = searchOpenOn === pathname;
 
   return (
-    <header className="fixed z-5 h-10 w-full border-b bg-background/80 backdrop-blur-md sm:h-12 md:h-14">
+    <header className="fixed z-5 h-10 w-full border-b bg-background/75 backdrop-blur-xl backdrop-saturate-150 sm:h-12 md:h-14">
       <div className="relative px-5 flex justify-between items-center gap-3 h-full">
         <div className="flex shrink-0 items-center gap-2 sm:gap-6">
           <div className="flex items-center gap-2">
             <SidebarTrigger />
-            <Link href={ROUTES.home()} className="font-semibold">
+            <Link
+              href={ROUTES.home()}
+              className="group flex items-center gap-1.5 font-display text-base font-bold tracking-tight"
+            >
+              <span
+                aria-hidden
+                className="text-rating transition-transform duration-500 ease-(--ease-spring) group-hover:rotate-72 group-hover:scale-125"
+              >
+                ★
+              </span>
               Mediarate
             </Link>
           </div>

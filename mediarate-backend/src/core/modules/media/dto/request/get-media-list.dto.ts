@@ -6,7 +6,7 @@ import {
 import { IsSearchQuery } from '@/shared/decorators/is-search-query.decorator';
 import { ToUpperCase } from '@/shared/decorators/to-upper-case.decorator';
 import { PaginationQuery } from '@/shared/dto/search-pagination.dto';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsEnum,
@@ -28,10 +28,12 @@ import {
 } from '../../const/media.const';
 
 export class GetMediaListQuery extends PaginationQuery() {
-  @ApiProperty({ enum: MediaType })
+  // * no type means every type at once
+  @ApiPropertyOptional({ enum: MediaType })
+  @IsOptional()
   @ToUpperCase()
   @IsEnum(MediaType)
-  type: MediaType;
+  type?: MediaType;
 
   @ApiPropertyOptional({ enum: MEDIA_SORT, default: DEFAULT_MEDIA_SORT })
   @IsOptional()

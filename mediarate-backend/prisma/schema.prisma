@@ -126,8 +126,10 @@ model Media {
 enum MediaType {
   MOVIE
   TV
+  MANGA
 }
 
 enum MediaPlatform {
   TMDB
+  ANILIST
 }

@@ -39,6 +39,12 @@ export const MEDIA_SORT_ORDER_BY = {
   releaseDate: [{ releaseDate: { sort: 'desc', nulls: 'last' } }],
 } as const satisfies Record<MediaSort, Prisma.MediaOrderByWithRelationInput[]>;
 
+// * lists are the same for everyone and only change when somebody rates or a
+// * title is added, so a minute of staleness is fine and the home page (three
+// * shelves plus the hero) stops hitting the database on every visit
+export const MEDIA_LIST_CACHE_TTL_SECONDS = 60;
+export const MEDIA_LIST_CACHE_PREFIX = 'media:list:v1:';
+
 export const MEDIA_YEAR_MIN = 1870;
 export const MEDIA_YEAR_MAX = new Date().getFullYear() + 10;
 

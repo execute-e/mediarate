@@ -3,6 +3,8 @@ import { Module } from '@nestjs/common';
 import { MediaController } from './controllers/media.controller';
 import { TmdbMovieProvider } from './providers/tmdb-movie.provider';
 import { TmdbTvProvider } from './providers/tmdb-tv.provider';
+import { AnilistMangaProvider } from './providers/anilist-manga.provider';
+import { AnilistClient } from './clients/anilist/anilist.client';
 import { MEDIA_PROVIDERS_KEY, MediaProvider } from './types/media.types';
 import { MediaService } from './services/media.service';
 import { TmdbClient } from './clients/tmdb/tmdb.client';
@@ -15,7 +17,11 @@ import {
   MEDIA_SYNC_QUEUE,
 } from './const/media-sync.const';
 
-const MEDIA_PROVIDER_CLASSES = [TmdbMovieProvider, TmdbTvProvider];
+const MEDIA_PROVIDER_CLASSES = [
+  TmdbMovieProvider,
+  TmdbTvProvider,
+  AnilistMangaProvider,
+];
 
 @Module({
   imports: [
@@ -28,6 +34,7 @@ const MEDIA_PROVIDER_CLASSES = [TmdbMovieProvider, TmdbTvProvider];
   providers: [
     ...MEDIA_PROVIDER_CLASSES,
     TmdbClient,
+    AnilistClient,
     {
       provide: MEDIA_PROVIDERS_KEY,
       useFactory: (...p: MediaProvider[]) => p,

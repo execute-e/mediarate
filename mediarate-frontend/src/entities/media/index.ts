@@ -14,8 +14,11 @@ export { MediaCard } from "./ui/media-card";
 export { MediaGrid, MediaGridSkeleton } from "./ui/media-grid";
 export { formatRating, getReleaseYear } from "./lib/format";
 export {
+  MEDIA_TYPES,
+  MEDIA_NAV,
   MEDIA_TYPE_SLUGS,
   MEDIA_TYPE_LABELS,
+  MEDIA_TYPE_SOURCES,
   MEDIA_TYPE_TO_SLUG,
   DEFAULT_MEDIA_TYPE_SLUG,
   isMediaTypeSlug,

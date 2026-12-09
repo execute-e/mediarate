@@ -1,6 +1,10 @@
 "use client";
 
-import { MEDIA_TYPE_LABELS, MediaType } from "@/src/entities/media";
+import {
+  MEDIA_TYPE_LABELS,
+  MEDIA_TYPE_SOURCES,
+  MediaType,
+} from "@/src/entities/media";
 import { useSession } from "@/src/entities/session";
 import { Button } from "@/src/shared/components/ui/button";
 import {
@@ -46,10 +50,11 @@ export function SuggestMediaDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            Suggest a {MEDIA_TYPE_LABELS[type].singular.toLowerCase()}
+            Suggest a {MEDIA_TYPE_LABELS[type].singularLower}
           </DialogTitle>
           <DialogDescription>
-            Find it on TMDB and it will be added to Mediarate
+            Find it on {MEDIA_TYPE_SOURCES[type]} and it will be added to
+            Mediarate
           </DialogDescription>
         </DialogHeader>
         {/* content unmounts on close, so the search state resets by itself */}

@@ -10,7 +10,7 @@ export type MediaSort = NonNullable<MediaListQuery["sort"]>;
 
 export const MEDIA_SORT_LABELS = {
   rating: "Top rated",
-  externalRating: "TMDB rating",
+  externalRating: "Source rating",
   newest: "Recently added",
   releaseDate: "Release date",
 } as const satisfies Record<MediaSort, string>;

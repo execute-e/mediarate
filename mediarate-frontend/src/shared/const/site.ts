@@ -1,7 +1,7 @@
 export const SITE_NAME = "Mediarate";
 
 export const SITE_DESCRIPTION =
-  "Discover movies and TV shows, rate them from 1 to 10 and see what other people think.";
+  "Discover movies, TV shows and manga, rate them from 1 to 10 and see what other people think.";
 
 // * meta tags and the sitemap need absolute links. read on the server at request time,
 // * so the same docker image works on any domain
@@ -23,7 +23,7 @@ export const DEFAULT_OG_IMAGE = {
   url: "/opengraph-image",
   width: 1200,
   height: 630,
-  alt: `${SITE_NAME}: rate what you watch`,
+  alt: `${SITE_NAME}: rate what you enjoy`,
 };
 
 // * a meta description is cut by search engines at ~160 characters anyway

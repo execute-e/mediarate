@@ -2,9 +2,10 @@
 
 import { formatRating, useMediaList } from "@/src/entities/media";
 import { ROUTES } from "@/src/shared/const/routes";
+import { cn } from "cn";
 import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import { type CSSProperties, useMemo } from "react";
 
 // * how each poster of the fan sits: rotation and shift from the center
 const FAN = [
@@ -13,17 +14,44 @@ const FAN = [
   { rotate: "9deg", x: "62%", y: "14px", z: 2 },
 ];
 
-// * the three top-rated movies, fanned out; real data, so every poster is a link
-export function HeroPosters() {
-  // * over-fetch: top-rated entries without a poster would show as blank cards
-  const { data } = useMediaList({ type: "MOVIE", sort: "rating", limit: 12 });
-  const items = data?.items.filter((m) => m.imageUrl).slice(0, 3);
+// * the pool the posters are drawn from: the top of the whole catalog, any type
+const HERO_POOL_SIZE = 100;
+const HERO_POSTER_COUNT = FAN.length;
 
-  if (!items || items.length < 3) return null;
+// * partial Fisher-Yates: only the first `count` slots get shuffled
+function pickRandom<T>(list: T[], count: number) {
+  const copy = [...list];
+  for (let i = 0; i < Math.min(count, copy.length); i++) {
+    const j = i + Math.floor(Math.random() * (copy.length - i));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, count);
+}
+
+// * three random posters from the top 100 of all media, fanned out; real data,
+// * so every poster is a link
+export function HeroPosters() {
+  // * no type: movies, TV shows and manga compete together
+  const { data } = useMediaList({ sort: "rating", limit: HERO_POOL_SIZE });
+
+  // * memoized on the data, otherwise every re-render would reshuffle the posters.
+  // * the data only arrives on the client, so there is no hydration mismatch.
+  // * entries without a poster would show as blank cards
+  const items = useMemo(
+    () =>
+      data &&
+      pickRandom(
+        data.items.filter((m) => m.imageUrl),
+        HERO_POSTER_COUNT,
+      ),
+    [data],
+  );
+
+  if (!items || items.length < HERO_POSTER_COUNT) return null;
 
   return (
     <div
-      aria-label="Top rated movies"
+      aria-label="Top rated media"
       className="relative hidden h-full min-h-80 flex-1 lg:block"
     >
       {items.map((media, i) => {
@@ -58,7 +86,13 @@ export function HeroPosters() {
                 />
               )}
               {rating && (
-                <span className="absolute bottom-2 left-2 rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-zinc-900 shadow">
+                // * the right poster's left corner is covered by the middle one
+                <span
+                  className={cn(
+                    "absolute bottom-2 rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-zinc-900 shadow",
+                    i === FAN.length - 1 ? "right-2" : "left-2",
+                  )}
+                >
                   <span aria-hidden className="text-amber-600">
                     ★
                   </span>{" "}

@@ -1,6 +1,7 @@
 "use client";
 
-import { isNavItemActive, MAIN_NAV } from "@/src/shared/const/navigation";
+import { MEDIA_NAV } from "@/src/entities/media";
+import { isNavItemActive } from "@/src/shared/const/navigation";
 import { cn } from "cn";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -10,7 +11,7 @@ export function HeaderNav() {
 
   return (
     <nav className="hidden items-center gap-4 sm:flex">
-      {MAIN_NAV.map(({ label, href }) => {
+      {MEDIA_NAV.map(({ label, href }) => {
         const isActive = isNavItemActive(pathname, href);
 
         return (

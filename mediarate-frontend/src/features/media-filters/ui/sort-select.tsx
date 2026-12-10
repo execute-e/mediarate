@@ -17,7 +17,10 @@ interface SortSelectProps {
 export function SortSelect({ value, onChange }: SortSelectProps) {
   return (
     <Select value={value} onValueChange={(v) => onChange(v as MediaSort)}>
-      <SelectTrigger className="w-44" aria-label="Sort by">
+      <SelectTrigger
+        className="flex-1 sm:w-44 sm:flex-none"
+        aria-label="Sort by"
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

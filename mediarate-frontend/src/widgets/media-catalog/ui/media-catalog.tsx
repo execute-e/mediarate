@@ -55,11 +55,9 @@ export function MediaCatalog({ type }: MediaCatalogProps) {
           onChange={(sort) => setFilters({ sort })}
         />
         <FiltersSheet value={filters} onApply={setFilters} />
-        <div className="sm:ml-auto">
-          <SuggestMediaDialog
-            type={mediaType}
-            initialQuery={filters.search}
-          />
+        {/* * a full-width button on a phone, at the right end of the row otherwise */}
+        <div className="w-full *:w-full sm:ml-auto sm:w-auto">
+          <SuggestMediaDialog type={mediaType} initialQuery={filters.search} />
         </div>
       </div>
 

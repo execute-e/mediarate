@@ -4,6 +4,7 @@ import { MediaController } from './controllers/media.controller';
 import { TmdbMovieProvider } from './providers/tmdb-movie.provider';
 import { TmdbTvProvider } from './providers/tmdb-tv.provider';
 import { AnilistMangaProvider } from './providers/anilist-manga.provider';
+import { AnilistLightNovelProvider } from './providers/anilist-light-novel.provider';
 import { AnilistClient } from './clients/anilist/anilist.client';
 import { MEDIA_PROVIDERS_KEY, MediaProvider } from './types/media.types';
 import { MediaService } from './services/media.service';
@@ -21,6 +22,7 @@ const MEDIA_PROVIDER_CLASSES = [
   TmdbMovieProvider,
   TmdbTvProvider,
   AnilistMangaProvider,
+  AnilistLightNovelProvider,
 ];
 
 @Module({

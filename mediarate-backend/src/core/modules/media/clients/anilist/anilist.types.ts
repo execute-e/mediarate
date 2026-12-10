@@ -4,7 +4,7 @@ export interface AnilistGraphqlResponse<T> {
 }
 
 // * every field here has to be requested in the query (see anilist.queries.ts)
-export interface AnilistManga {
+export interface AnilistMedia {
   id: number;
   title: { english: string | null; romaji: string | null };
   description: string | null;
@@ -18,9 +18,9 @@ export interface AnilistManga {
 }
 
 export interface AnilistSearchData {
-  Page: { media: AnilistManga[] };
+  Page: { media: AnilistMedia[] };
 }
 
 export interface AnilistMediaData {
-  Media: AnilistManga;
+  Media: AnilistMedia;
 }

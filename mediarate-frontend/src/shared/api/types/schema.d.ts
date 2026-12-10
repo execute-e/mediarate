@@ -474,7 +474,7 @@ export interface components {
             /** Format: date-time */
             releaseDate: string | null;
             /** @enum {string} */
-            type: "MOVIE" | "TV" | "MANGA";
+            type: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL";
             /** @enum {string} */
             platform: "TMDB" | "ANILIST";
             externalId: string;
@@ -492,7 +492,7 @@ export interface components {
         ExternalMediaResponseDto: {
             externalId: string;
             /** @enum {string} */
-            type: "MOVIE" | "TV" | "MANGA";
+            type: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL";
             /** @enum {string} */
             platform: "TMDB" | "ANILIST";
             title: string;
@@ -507,7 +507,7 @@ export interface components {
             /** @enum {string} */
             platform: "TMDB" | "ANILIST";
             /** @enum {string} */
-            type: "MOVIE" | "TV" | "MANGA";
+            type: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL";
         };
         ReviewAuthorDto: {
             username: string;
@@ -546,7 +546,7 @@ export interface components {
             title: string;
             imageUrl: string | null;
             /** @enum {string} */
-            type: "MOVIE" | "TV" | "MANGA";
+            type: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL";
         };
         ReviewWithMediaResponseDto: {
             id: string;
@@ -887,7 +887,7 @@ export interface operations {
             query: {
                 page?: number;
                 limit?: number;
-                type?: "MOVIE" | "TV" | "MANGA";
+                type?: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL";
                 sort?: "rating" | "externalRating" | "newest" | "releaseDate";
                 search?: string;
                 yearFrom?: number;
@@ -935,7 +935,7 @@ export interface operations {
         parameters: {
             query: {
                 searchQuery: string;
-                type: "MOVIE" | "TV" | "MANGA";
+                type: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL";
             };
             header?: never;
             path?: never;

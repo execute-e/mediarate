@@ -2,9 +2,9 @@ import { BadRequestException } from '@nestjs/common';
 import { AnilistMangaProvider } from './anilist-manga.provider';
 import { AnilistClient } from '../clients/anilist/anilist.client';
 import { RedisCacheService } from '@/shared/cache/redis-cache.service';
-import { AnilistManga } from '../clients/anilist/anilist.types';
+import { AnilistMedia } from '../clients/anilist/anilist.types';
 
-const manga = (over: Partial<AnilistManga> = {}): AnilistManga => ({
+const manga = (over: Partial<AnilistMedia> = {}): AnilistMedia => ({
   id: 30002,
   title: { english: 'Berserk', romaji: 'Berserk romaji' },
   description: 'Line one<br>\n<br>\n<i>Notes</i> <a href="x">link</a>',
@@ -29,7 +29,7 @@ describe('AnilistMangaProvider', () => {
   });
 
   describe('normalizing', () => {
-    const getOne = async (m: AnilistManga) => {
+    const getOne = async (m: AnilistMedia) => {
       client.query.mockResolvedValue({ Media: m });
       return provider.getById('30002');
     };
@@ -107,9 +107,9 @@ describe('AnilistMangaProvider', () => {
         expect.any(String),
         expect.objectContaining({ search: '  BeRserk ' }),
       );
-      expect(cache.get).toHaveBeenCalledWith('anilist:search:v1:berserk');
+      expect(cache.get).toHaveBeenCalledWith('anilist:search:v1:MANGA:berserk');
       expect(cache.set).toHaveBeenCalledWith(
-        'anilist:search:v1:berserk',
+        'anilist:search:v1:MANGA:berserk',
         r,
         expect.any(Number),
       );

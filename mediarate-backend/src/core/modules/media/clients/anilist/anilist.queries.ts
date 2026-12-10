@@ -1,6 +1,6 @@
 // * one fragment, so search and details always return the same fields
-const MANGA_FIELDS = `
-  fragment MangaFields on Media {
+const ANILIST_MEDIA_FIELDS = `
+  fragment MediaFields on Media {
     id
     title { english romaji }
     description(asHtml: false)
@@ -10,30 +10,34 @@ const MANGA_FIELDS = `
   }
 `;
 
-// * NOVEL is light novels, they will be a separate media type
+// * on AniList light novels are type MANGA with format NOVEL, so manga and
+// * light novels are told apart by the format filter only
+export const ANILIST_MANGA_FORMAT_FILTER = 'format_not_in: [NOVEL]';
+export const ANILIST_LIGHT_NOVEL_FORMAT_FILTER = 'format: NOVEL';
+
 // * isAdult: false keeps hentai out of the catalog
-export const SEARCH_MANGA_QUERY = `
-  ${MANGA_FIELDS}
+export const buildSearchQuery = (formatFilter: string) => `
+  ${ANILIST_MEDIA_FIELDS}
   query ($search: String!, $perPage: Int!) {
     Page(perPage: $perPage) {
       media(
         search: $search
         type: MANGA
-        format_not_in: [NOVEL]
+        ${formatFilter}
         isAdult: false
         sort: SEARCH_MATCH
       ) {
-        ...MangaFields
+        ...MediaFields
       }
     }
   }
 `;
 
-export const GET_MANGA_QUERY = `
-  ${MANGA_FIELDS}
+export const buildGetQuery = (formatFilter: string) => `
+  ${ANILIST_MEDIA_FIELDS}
   query ($id: Int!) {
-    Media(id: $id, type: MANGA, isAdult: false) {
-      ...MangaFields
+    Media(id: $id, type: MANGA, ${formatFilter}, isAdult: false) {
+      ...MediaFields
     }
   }
 `;

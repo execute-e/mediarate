@@ -40,7 +40,7 @@ export function Footer() {
             TMDB.
           </p>
           <p>
-            Manga data from{" "}
+            Manga and light novel data from{" "}
             <a
               href="https://anilist.co"
               target="_blank"

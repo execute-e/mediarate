@@ -1,12 +1,17 @@
 import { redisConnectionFromUrl } from '@/shared/utils/redis-connection';
-import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Redis from 'ioredis';
 
 // * the cache only saves work, so when redis is down it is skipped: reads
 // * miss, writes are dropped, and the caller just does the real work
 @Injectable()
-export class RedisCacheService implements OnModuleDestroy {
+export class RedisCacheService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(RedisCacheService.name);
   private readonly redis: Redis;
 
@@ -19,6 +24,17 @@ export class RedisCacheService implements OnModuleDestroy {
     });
     // * without a listener ioredis logs every failed reconnect as unhandled
     this.redis.on('error', () => undefined);
+  }
+
+  // * with the offline queue off, a command sent while the lazy connection is
+  // * still opening is rejected, so the first requests after a start always
+  // * missed the cache. connect up front, and never fail the start over it
+  public async onModuleInit() {
+    try {
+      await this.redis.connect();
+    } catch (e) {
+      this.logger.warn(`Redis is unavailable: ${(e as Error).message}`);
+    }
   }
 
   // * values go through JSON, so a Date comes back as an ISO string. that is

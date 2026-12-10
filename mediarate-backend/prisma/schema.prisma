@@ -21,6 +21,7 @@ model User {
   role          UserRole @default(USER)
   refreshTokens RefreshToken[]
   reviews       Review[]
+  mediaStatuses MediaStatus[]
   avatarUrl     String?
   bannerUrl     String?
   suggestedMedia Media[]
@@ -88,6 +89,34 @@ model Review {
   @@index([mediaId, createdAt])
 }
 
+// * where a user is with a media: planning, watching, dropped...
+// * independent from Review, so a media can be tracked without being rated
+model MediaStatus {
+  id     String          @id @default(cuid())
+  status MediaStatusType
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  mediaId String
+  media   Media  @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, mediaId])
+  @@index([userId, status, updatedAt])
+  @@index([mediaId])
+}
+
+enum MediaStatusType {
+  PLANNED
+  IN_PROGRESS
+  ON_HOLD
+  DROPPED
+  COMPLETED
+}
+
 model Media {
   id          String   @id @default(cuid())
   title       String
@@ -102,6 +131,7 @@ model Media {
   externalRating   Float?
 
   reviews Review[]
+  statuses MediaStatus[]
   ratingSum Int @default(0)
   ratingCount Int @default(0)
   averageRating Float?

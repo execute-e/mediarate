@@ -23,6 +23,13 @@ export function MediaCard({ media }: MediaCardProps) {
       className="group flex flex-col gap-2 outline-none"
     >
       <div className="relative aspect-2/3 w-full overflow-hidden rounded-lg border border-border bg-muted transition-[transform,box-shadow] duration-500 ease-(--ease-out-expo) group-hover:-translate-y-1.5 group-hover:shadow-xl group-hover:shadow-foreground/15 group-focus-visible:ring-3 group-focus-visible:ring-ring/50">
+        {/* * behind the cover: visible while it loads, fails or is missing */}
+        <span
+          aria-hidden
+          className="absolute inset-0 flex items-center justify-center p-3 text-center text-sm text-muted-foreground"
+        >
+          {media.title}
+        </span>
         {media.imageUrl && (
           <Image
             src={media.imageUrl}
@@ -30,7 +37,8 @@ export function MediaCard({ media }: MediaCardProps) {
             alt={media.title}
             fill
             sizes="(min-width: 1024px) 20vw, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 50vw"
-            className="object-cover transition-transform duration-700 ease-(--ease-out-expo) group-hover:scale-110"
+            // * text-transparent: the browser draws the alt text in the corner while the cover loads
+            className="object-cover text-transparent transition-transform duration-700 ease-(--ease-out-expo) group-hover:scale-110"
           />
         )}
         {/* * the rating slides in over the poster on hover */}

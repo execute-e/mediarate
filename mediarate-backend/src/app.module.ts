@@ -13,6 +13,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { MediaModule } from './core/modules/media/media.module';
 
 import { ReviewModule } from './core/modules/review/review.module';
+import { MediaStatusModule } from './core/modules/media-status/media-status.module';
 import { HealthModule } from './core/modules/health/health.module';
 import { CacheModule } from './shared/cache/cache.module';
 import { BullModule } from '@nestjs/bullmq';
@@ -53,6 +54,7 @@ import { redisConnectionFromUrl } from './shared/utils/redis-connection';
     StorageModule,
     MediaModule,
     ReviewModule,
+    MediaStatusModule,
     HealthModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

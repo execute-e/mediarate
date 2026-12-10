@@ -6,7 +6,14 @@ import { Typography } from "@/src/shared/components/typography";
 import { Button } from "@/src/shared/components/ui/button";
 import Image from "next/image";
 import { useState } from "react";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/src/shared/components/ui/tabs";
 import { UserReviews } from "@/src/widgets/user-reviews";
+import { UserStatuses } from "@/src/widgets/user-statuses";
 import { EditProfileDialog } from "./edit-profile-dialog";
 
 interface ProfilePageProps {
@@ -54,7 +61,18 @@ export function ProfilePage({ profile }: ProfilePageProps) {
         </div>
       </div>
       <div className="mt-10">
-        <UserReviews username={profile.username} />
+        <Tabs defaultValue="reviews">
+          <TabsList variant="line">
+            <TabsTrigger value="reviews">Reviews</TabsTrigger>
+            <TabsTrigger value="statuses">Statuses</TabsTrigger>
+          </TabsList>
+          <TabsContent value="reviews" className="mt-4">
+            <UserReviews username={profile.username} />
+          </TabsContent>
+          <TabsContent value="statuses" className="mt-4">
+            <UserStatuses username={profile.username} />
+          </TabsContent>
+        </Tabs>
       </div>
       <EditProfileDialog
         open={isEditModalOpen}

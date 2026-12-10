@@ -21,7 +21,10 @@ describe('AnilistLightNovelProvider', () => {
 
     await provider.search('Re:Zero');
 
-    expect(client.query.mock.calls[0][0]).toContain('format: NOVEL');
+    expect(client.query).toHaveBeenCalledWith(
+      expect.stringContaining('format: NOVEL'),
+      expect.anything(),
+    );
     expect(cache.get).toHaveBeenCalledWith(
       'anilist:search:v1:LIGHT_NOVEL:re:zero',
     );
@@ -42,6 +45,9 @@ describe('AnilistLightNovelProvider', () => {
     const r = await provider.getById('1');
 
     expect(r).toMatchObject({ type: 'LIGHT_NOVEL', platform: 'ANILIST' });
-    expect(client.query.mock.calls[0][0]).toContain('format: NOVEL');
+    expect(client.query).toHaveBeenCalledWith(
+      expect.stringContaining('format: NOVEL'),
+      expect.anything(),
+    );
   });
 });

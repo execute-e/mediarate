@@ -127,7 +127,7 @@ export function MediaPage({ id }: MediaPageProps) {
 function MediaPageSkeleton() {
   return (
     <div className="flex flex-col gap-10">
-      <Skeleton className="h-112 w-full rounded-3xl" />
+      <Skeleton className="h-96 w-full rounded-3xl md:h-112" />
       <div className="flex flex-col gap-3">
         <Skeleton className="h-6 w-32" />
         <Skeleton className="h-20 w-full max-w-prose" />

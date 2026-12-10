@@ -5,6 +5,8 @@ import { TmdbMovieProvider } from './providers/tmdb-movie.provider';
 import { TmdbTvProvider } from './providers/tmdb-tv.provider';
 import { AnilistMangaProvider } from './providers/anilist-manga.provider';
 import { AnilistLightNovelProvider } from './providers/anilist-light-novel.provider';
+import { OpenLibraryBookProvider } from './providers/open-library-book.provider';
+import { OpenLibraryClient } from './clients/open-library/open-library.client';
 import { AnilistClient } from './clients/anilist/anilist.client';
 import { MEDIA_PROVIDERS_KEY, MediaProvider } from './types/media.types';
 import { MediaService } from './services/media.service';
@@ -23,6 +25,7 @@ const MEDIA_PROVIDER_CLASSES = [
   TmdbTvProvider,
   AnilistMangaProvider,
   AnilistLightNovelProvider,
+  OpenLibraryBookProvider,
 ];
 
 @Module({
@@ -37,6 +40,7 @@ const MEDIA_PROVIDER_CLASSES = [
     ...MEDIA_PROVIDER_CLASSES,
     TmdbClient,
     AnilistClient,
+    OpenLibraryClient,
     {
       provide: MEDIA_PROVIDERS_KEY,
       useFactory: (...p: MediaProvider[]) => p,

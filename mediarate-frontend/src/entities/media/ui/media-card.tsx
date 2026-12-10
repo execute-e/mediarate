@@ -2,7 +2,11 @@ import { RatingValue } from "@/src/shared/components/rating-value";
 import { ROUTES } from "@/src/shared/const/routes";
 import Image from "next/image";
 import Link from "next/link";
-import { formatRating, getReleaseYear } from "../lib/format";
+import {
+  formatRating,
+  getReleaseYear,
+  isUnoptimizedImage,
+} from "../lib/format";
 import { Media } from "../model/types";
 
 interface MediaCardProps {
@@ -22,6 +26,7 @@ export function MediaCard({ media }: MediaCardProps) {
         {media.imageUrl && (
           <Image
             src={media.imageUrl}
+            unoptimized={isUnoptimizedImage(media.imageUrl)}
             alt={media.title}
             fill
             sizes="(min-width: 1024px) 20vw, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 50vw"

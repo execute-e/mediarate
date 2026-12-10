@@ -474,9 +474,9 @@ export interface components {
             /** Format: date-time */
             releaseDate: string | null;
             /** @enum {string} */
-            type: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL";
+            type: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL" | "BOOK";
             /** @enum {string} */
-            platform: "TMDB" | "ANILIST";
+            platform: "TMDB" | "ANILIST" | "OPEN_LIBRARY";
             externalId: string;
             externalRating: number | null;
             averageRating: number | null;
@@ -492,9 +492,9 @@ export interface components {
         ExternalMediaResponseDto: {
             externalId: string;
             /** @enum {string} */
-            type: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL";
+            type: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL" | "BOOK";
             /** @enum {string} */
-            platform: "TMDB" | "ANILIST";
+            platform: "TMDB" | "ANILIST" | "OPEN_LIBRARY";
             title: string;
             description: string | null;
             imageUrl: string | null;
@@ -505,9 +505,9 @@ export interface components {
         SuggestMediaDto: {
             externalId: string;
             /** @enum {string} */
-            platform: "TMDB" | "ANILIST";
+            platform: "TMDB" | "ANILIST" | "OPEN_LIBRARY";
             /** @enum {string} */
-            type: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL";
+            type: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL" | "BOOK";
         };
         ReviewAuthorDto: {
             username: string;
@@ -546,7 +546,7 @@ export interface components {
             title: string;
             imageUrl: string | null;
             /** @enum {string} */
-            type: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL";
+            type: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL" | "BOOK";
         };
         ReviewWithMediaResponseDto: {
             id: string;
@@ -887,7 +887,7 @@ export interface operations {
             query: {
                 page?: number;
                 limit?: number;
-                type?: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL";
+                type?: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL" | "BOOK";
                 sort?: "rating" | "externalRating" | "newest" | "releaseDate";
                 search?: string;
                 yearFrom?: number;
@@ -935,7 +935,7 @@ export interface operations {
         parameters: {
             query: {
                 searchQuery: string;
-                type: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL";
+                type: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL" | "BOOK";
             };
             header?: never;
             path?: never;

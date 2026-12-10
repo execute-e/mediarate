@@ -128,9 +128,11 @@ enum MediaType {
   TV
   MANGA
   LIGHT_NOVEL
+  BOOK
 }
 
 enum MediaPlatform {
   TMDB
   ANILIST
+  OPEN_LIBRARY
 }

@@ -6,6 +6,7 @@ export const MEDIA_TYPE_SLUGS = {
   tv: "TV",
   manga: "MANGA",
   "light-novel": "LIGHT_NOVEL",
+  book: "BOOK",
 } as const satisfies Record<string, MediaType>;
 
 export type MediaTypeSlug = keyof typeof MEDIA_TYPE_SLUGS;
@@ -20,6 +21,7 @@ export const MEDIA_TYPE_TO_SLUG: Record<MediaType, MediaTypeSlug> = {
   TV: "tv",
   MANGA: "manga",
   LIGHT_NOVEL: "light-novel",
+  BOOK: "book",
 };
 
 // * the lower-case forms are for the middle of a sentence: "TV".toLowerCase()
@@ -57,6 +59,12 @@ export const MEDIA_TYPE_LABELS: Record<
     singularLower: "light novel",
     pluralLower: "light novels",
   },
+  BOOK: {
+    singular: "Book",
+    plural: "Books",
+    singularLower: "book",
+    pluralLower: "books",
+  },
 };
 
 // * where the catalog of each type comes from
@@ -65,6 +73,7 @@ export const MEDIA_TYPE_SOURCES: Record<MediaType, string> = {
   TV: "TMDB",
   MANGA: "AniList",
   LIGHT_NOVEL: "AniList",
+  BOOK: "Open Library",
 };
 
 export const DEFAULT_MEDIA_TYPE_SLUG: MediaTypeSlug = "movie";

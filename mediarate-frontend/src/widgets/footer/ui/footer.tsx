@@ -51,6 +51,18 @@ export function Footer() {
             </a>
             .
           </p>
+          <p>
+            Book data from{" "}
+            <a
+              href="https://openlibrary.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4 hover:text-foreground"
+            >
+              Open Library
+            </a>
+            .
+          </p>
         </div>
       </div>
     </footer>

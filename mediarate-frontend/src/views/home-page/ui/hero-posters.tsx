@@ -1,6 +1,10 @@
 "use client";
 
-import { formatRating, useMediaList } from "@/src/entities/media";
+import {
+  formatRating,
+  isUnoptimizedImage,
+  useMediaList,
+} from "@/src/entities/media";
 import { ROUTES } from "@/src/shared/const/routes";
 import { cn } from "cn";
 import Image from "next/image";
@@ -31,7 +35,7 @@ function pickRandom<T>(list: T[], count: number) {
 // * three random posters from the top 100 of all media, fanned out; real data,
 // * so every poster is a link
 export function HeroPosters() {
-  // * no type: movies, TV shows, manga and light novels compete together
+  // * no type: movies, TV shows, manga, light novels and books compete together
   const { data } = useMediaList({ sort: "rating", limit: HERO_POOL_SIZE });
 
   // * memoized on the data, otherwise every re-render would reshuffle the posters.
@@ -79,6 +83,7 @@ export function HeroPosters() {
               {media.imageUrl && (
                 <Image
                   src={media.imageUrl}
+                  unoptimized={isUnoptimizedImage(media.imageUrl)}
                   alt={media.title}
                   fill
                   sizes="160px"

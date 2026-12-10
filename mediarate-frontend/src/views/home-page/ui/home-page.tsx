@@ -14,7 +14,7 @@ const MEDIA_TYPE_NAMES = MEDIA_TYPES.map(
   (t) => MEDIA_TYPE_LABELS[t].pluralLower,
 );
 
-// * "movies, TV shows, manga and light novels"
+// * "movies, TV shows, manga, light novels and books"
 const MEDIA_TYPES_SENTENCE = new Intl.ListFormat("en-GB", {
   type: "conjunction",
 }).format(MEDIA_TYPE_NAMES);

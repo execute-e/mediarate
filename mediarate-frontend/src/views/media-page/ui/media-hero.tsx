@@ -49,9 +49,11 @@ export function MediaHero({ media, extras }: MediaHeroProps) {
           src={extras.backdropUrl}
           alt=""
           fill
-          sizes="(min-width: 1480px) 1400px, 100vw"
+          // * it is dimmed to 30%, so phones don't need a sharp (and heavy) one
+          sizes="(min-width: 1480px) 1400px, (min-width: 768px) 100vw, 50vw"
           loading="eager"
-          className="-z-10 animate-in object-cover opacity-30 mix-blend-luminosity duration-700 fade-in"
+          // * blending and fading a large image is costly for a phone's gpu
+          className="-z-10 object-cover opacity-30 duration-700 pointer-fine:animate-in pointer-fine:mix-blend-luminosity pointer-fine:fade-in"
         />
       )}
       <span

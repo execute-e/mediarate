@@ -15,7 +15,14 @@ import {
 import { MEDIA_NAV, MediaType } from "@/src/entities/media";
 import { isNavItemActive } from "@/src/shared/const/navigation";
 import { ROUTES } from "@/src/shared/const/routes";
-import { BookOpen, BookText, Clapperboard, Tv, type LucideIcon } from "lucide-react";
+import {
+  BookOpen,
+  Book,
+  BookText,
+  Clapperboard,
+  Tv,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -25,6 +32,7 @@ const NAV_ICONS: Record<MediaType, LucideIcon> = {
   TV: Tv,
   MANGA: BookOpen,
   LIGHT_NOVEL: BookText,
+  BOOK: Book,
 };
 
 export function AppSidebar() {

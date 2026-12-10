@@ -1,5 +1,10 @@
 import { RatingValue } from "@/src/shared/components/rating-value";
-import { ExternalMedia, formatRating, getReleaseYear } from "@/src/entities/media";
+import {
+  ExternalMedia,
+  formatRating,
+  getReleaseYear,
+  isUnoptimizedImage,
+} from "@/src/entities/media";
 import { cn } from "cn";
 import { Loader2 } from "lucide-react";
 import Image from "next/image";
@@ -35,6 +40,7 @@ export function ExternalMediaItem({
         {media.imageUrl && (
           <Image
             src={media.imageUrl}
+            unoptimized={isUnoptimizedImage(media.imageUrl)}
             alt={media.title}
             fill
             sizes="40px"

@@ -2,11 +2,14 @@ import { ROUTES } from "@/src/shared/const/routes";
 import Image from "next/image";
 import Link from "next/link";
 import { ComponentProps } from "react";
+import { isUnoptimizedImage } from "@/src/entities/media";
 import { ReviewWithMedia } from "../model/types";
 import { ReviewCard } from "./review-card";
 
-interface ReviewWithMediaCardProps
-  extends Omit<ComponentProps<typeof ReviewCard>, "review"> {
+interface ReviewWithMediaCardProps extends Omit<
+  ComponentProps<typeof ReviewCard>,
+  "review"
+> {
   review: ReviewWithMedia;
 }
 
@@ -26,6 +29,7 @@ export function ReviewWithMediaCard({
         {review.media.imageUrl && (
           <Image
             src={review.media.imageUrl}
+            unoptimized={isUnoptimizedImage(review.media.imageUrl)}
             alt={review.media.title}
             fill
             sizes="80px"

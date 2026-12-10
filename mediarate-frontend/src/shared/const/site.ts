@@ -1,7 +1,7 @@
 export const SITE_NAME = "Mediarate";
 
 export const SITE_DESCRIPTION =
-  "Discover movies, TV shows, manga and light novels, rate them from 1 to 10 and see what other people think.";
+  "Discover movies, TV shows, manga, light novels and books, rate them from 1 to 10 and see what other people think.";
 
 // * meta tags and the sitemap need absolute links. read on the server at request time,
 // * so the same docker image works on any domain

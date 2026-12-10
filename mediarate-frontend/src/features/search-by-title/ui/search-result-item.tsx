@@ -1,5 +1,10 @@
 import { RatingValue } from "@/src/shared/components/rating-value";
-import { formatRating, getReleaseYear, Media } from "@/src/entities/media";
+import {
+  formatRating,
+  getReleaseYear,
+  isUnoptimizedImage,
+  Media,
+} from "@/src/entities/media";
 import { ROUTES } from "@/src/shared/const/routes";
 import Image from "next/image";
 import Link from "next/link";
@@ -23,6 +28,7 @@ export function SearchResultItem({ media, onSelect }: SearchResultItemProps) {
         {media.imageUrl && (
           <Image
             src={media.imageUrl}
+            unoptimized={isUnoptimizedImage(media.imageUrl)}
             alt={media.title}
             fill
             sizes="32px"

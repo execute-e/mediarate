@@ -4,6 +4,7 @@ import {
   formatRating,
   getReleaseYear,
   isNotFoundError,
+  isUnoptimizedImage,
   MEDIA_TYPE_LABELS,
   MEDIA_TYPE_TO_SLUG,
   useMediaDetails,
@@ -53,6 +54,7 @@ export function MediaPage({ id }: MediaPageProps) {
               {data.imageUrl && (
                 <Image
                   src={data.imageUrl}
+                  unoptimized={isUnoptimizedImage(data.imageUrl)}
                   alt={data.title}
                   fill
                   sizes="(min-width: 640px) 256px, 160px"
@@ -66,7 +68,10 @@ export function MediaPage({ id }: MediaPageProps) {
               <div className="flex flex-col gap-1">
                 <Typography variant={"h2"}>{data.title}</Typography>
                 <Typography variant={"muted"}>
-                  {[getReleaseYear(data.releaseDate), MEDIA_TYPE_LABELS[data.type].singular]
+                  {[
+                    getReleaseYear(data.releaseDate),
+                    MEDIA_TYPE_LABELS[data.type].singular,
+                  ]
                     .filter(Boolean)
                     .join(" · ")}
                 </Typography>

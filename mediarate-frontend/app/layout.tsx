@@ -1,10 +1,5 @@
 import type { Metadata } from "next";
-import {
-  Space_Grotesk,
-  Geist,
-  Geist_Mono,
-  Inter,
-} from "next/font/google";
+import { Space_Grotesk, Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/src/shared/lib/cookie/cookie-utils";
 import { Providers } from "./providers";
@@ -46,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(getSiteUrl()),
     title: {
       template: `%s · ${SITE_NAME}`,
-      default: `${SITE_NAME} · Rate movies, TV shows, manga and light novels`,
+      default: `${SITE_NAME} · Rate movies, TV shows, manga, light novels and books`,
     },
     description: SITE_DESCRIPTION,
     openGraph: { ...BASE_OPEN_GRAPH, description: SITE_DESCRIPTION },
@@ -61,7 +56,7 @@ async function loadSession() {
     if (e instanceof ApiError && e.status === 429) {
       return { userData: null, rateLimited: true };
     }
-    
+
     if (!(e instanceof ApiError && e.status === 401)) {
       console.error("Failed to load session:", e);
     }
@@ -76,6 +71,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={cn(
         "h-full",
         "antialiased",

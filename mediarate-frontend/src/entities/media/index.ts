@@ -12,7 +12,7 @@ export { useMediaDetails } from "./hooks/useMediaDetails";
 export { useMediaList } from "./hooks/useMediaList";
 export { MediaCard } from "./ui/media-card";
 export { MediaGrid, MediaGridSkeleton } from "./ui/media-grid";
-export { formatRating, getReleaseYear } from "./lib/format";
+export { formatRating, getReleaseYear, isUnoptimizedImage } from "./lib/format";
 export {
   MEDIA_TYPES,
   MEDIA_NAV,

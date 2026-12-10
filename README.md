@@ -2,7 +2,7 @@
 
 # 🎬 MediaRate
 
-**A full-stack app for rating movies, TV shows and manga**
+**A full-stack app for rating movies, TV shows, manga and light novels**
 
 ### [🌐 mediarate.co](https://mediarate.co)
 
@@ -38,7 +38,7 @@
 
 ## About
 
-MediaRate lets users discover movies and TV shows (powered by the [TMDB API](https://developer.themoviedb.org/docs/getting-started)) and manga (powered by the [AniList API](https://docs.anilist.co)), rate them from 1 to 10, write reviews and see what other people think.
+MediaRate lets users discover movies and TV shows (powered by the [TMDB API](https://developer.themoviedb.org/docs/getting-started)) manga and light novels (powered by the [AniList API](https://docs.anilist.co)), rate them from 1 to 10, write reviews and see what other people think.
 
 Built with the help of [Claude Code](https://claude.com/claude-code).
 
@@ -46,9 +46,9 @@ Built with the help of [Claude Code](https://claude.com/claude-code).
 
 **Media & reviews**
 
-- **Discover** - movies, TV shows and manga with title search, filters (release year, minimum rating) and sorting (top rated, source rating, recently added, release date)
+- **Discover** - movies, TV shows, manga and light novels with title search, filters (release year, minimum rating) and sorting (top rated, source rating, recently added, release date)
 - **Fast search** - title search backed by a PostgreSQL trigram index
-- **Suggest media** - search TMDB (movies, TV shows) or AniList (manga) for titles that aren't in the catalog yet and add them
+- **Suggest media** - search TMDB (movies, TV shows) or AniList (manga, light novels) for titles that aren't in the catalog yet and add them
 - **Ratings & reviews** - a 1-10 rating with an optional written review, one per user per title
 - **Fair ranking** - ratings are aggregated by database triggers, and "Top rated" uses a Bayesian average, so a single 10/10 can't beat a hundred 9/10s
 - **Review feeds** - latest reviews on the home page and every user's reviews on their profile
@@ -62,7 +62,7 @@ Built with the help of [Claude Code](https://claude.com/claude-code).
 
 **Engineering**
 
-- **Media providers** - every media type is backed by a provider behind one interface (TMDB for movies and TV shows, AniList for manga), so a new source is one provider class. AniList searches are cached in Redis to stay within its rate limit
+- **Media providers** - every media type is backed by a provider behind one interface (TMDB for movies and TV shows, AniList for manga and light novels), so a new source is one provider class. AniList searches are cached in Redis to stay within its rate limit
 - **Tests** - unit tests and integration tests against a real PostgreSQL database, run in CI
 - **API docs** - OpenAPI (Swagger), with frontend types generated from the schema
 - **Continuous deployment** - every push to `main` is checked, built into Docker images and deployed with migrations, health checks and automatic rollback
@@ -95,7 +95,7 @@ The site runs on a single VPS:
 
 - Node.js and pnpm
 - Docker (with docker-compose)
-- A free TMDB api key (manga needs no key, the AniList API is public)
+- A free TMDB api key (manga and light novels need no key, the AniList API is public)
 
 ### 1. Clone the repository
 

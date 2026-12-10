@@ -127,6 +127,7 @@ enum MediaType {
   MOVIE
   TV
   MANGA
+  LIGHT_NOVEL
 }
 
 enum MediaPlatform {

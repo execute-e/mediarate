@@ -31,7 +31,7 @@ function pickRandom<T>(list: T[], count: number) {
 // * three random posters from the top 100 of all media, fanned out; real data,
 // * so every poster is a link
 export function HeroPosters() {
-  // * no type: movies, TV shows and manga compete together
+  // * no type: movies, TV shows, manga and light novels compete together
   const { data } = useMediaList({ sort: "rating", limit: HERO_POOL_SIZE });
 
   // * memoized on the data, otherwise every re-render would reshuffle the posters.

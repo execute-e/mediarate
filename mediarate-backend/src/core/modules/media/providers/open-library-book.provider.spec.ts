@@ -4,12 +4,22 @@ import { OpenLibraryClient } from '../clients/open-library/open-library.client';
 import { RedisCacheService } from '@/shared/cache/redis-cache.service';
 
 describe('OpenLibraryBookProvider', () => {
-  let client: { search: jest.Mock; getWork: jest.Mock; getRatings: jest.Mock };
+  let client: {
+    search: jest.Mock;
+    getWork: jest.Mock;
+    getRatings: jest.Mock;
+    getWorkStats: jest.Mock;
+  };
   let cache: { get: jest.Mock; set: jest.Mock };
   let provider: OpenLibraryBookProvider;
 
   beforeEach(() => {
-    client = { search: jest.fn(), getWork: jest.fn(), getRatings: jest.fn() };
+    client = {
+      search: jest.fn(),
+      getWork: jest.fn(),
+      getRatings: jest.fn(),
+      getWorkStats: jest.fn().mockResolvedValue(undefined),
+    };
     cache = { get: jest.fn().mockResolvedValue(null), set: jest.fn() };
     provider = new OpenLibraryBookProvider(
       client as unknown as OpenLibraryClient,
@@ -89,6 +99,27 @@ describe('OpenLibraryBookProvider', () => {
       title: 'OL1W',
       externalRating: null,
     });
+  });
+
+  it('builds details, keeping only subjects that name a genre', async () => {
+    client.getWork.mockResolvedValue({
+      key: '/works/OL1W',
+      type: { key: '/type/work' },
+      subjects: ['Science fiction', 'science fiction', 'nyt:fiction=2020'],
+    });
+    client.getRatings.mockResolvedValue({ summary: { average: 4, count: 3 } });
+    client.getWorkStats.mockResolvedValue({
+      author_name: ['Frank Herbert'],
+      number_of_pages_median: 604,
+    });
+
+    const { details } = await provider.getById('1');
+
+    expect(details?.genres).toEqual(['Science fiction']);
+    expect(details?.facts).toEqual([
+      { label: 'Authors', value: 'Frank Herbert' },
+      { label: 'Pages', value: '604' },
+    ]);
   });
 
   it('rejects a non-numeric id', async () => {

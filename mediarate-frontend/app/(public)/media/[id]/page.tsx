@@ -26,6 +26,8 @@ import { cache } from "react";
 // * generateMetadata and the page share one request to the backend
 const loadMedia = cache(getMediaById);
 
+const EXTRAS_SSR_TIMEOUT_MS = 1500;
+
 // * the title and the poster for search engines and link previews
 export async function generateMetadata({
   params,
@@ -75,6 +77,13 @@ export default async function MediaRoutePage({
     .infiniteQuery(ReviewApi.listInfiniteQueryOptions(id))
     .catch(() => {});
 
+  // * genres and cast come in the html too, but a slow external source must not
+  // * hold the page back: after the timeout the browser loads them itself
+  const extrasPrefetch = Promise.race([
+    queryClient.query(MediaApi.extrasQueryOptions(id)).catch(() => {}),
+    new Promise((resolve) => setTimeout(resolve, EXTRAS_SSR_TIMEOUT_MS)),
+  ]);
+
   try {
     queryClient.setQueryData(
       MediaApi.byIdQueryOptions(id).queryKey,
@@ -86,7 +95,7 @@ export default async function MediaRoutePage({
     // * any other error: the browser retries and shows it if it fails again
   }
 
-  await reviewsPrefetch;
+  await Promise.all([reviewsPrefetch, extrasPrefetch]);
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

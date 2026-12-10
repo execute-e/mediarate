@@ -10,6 +10,28 @@ const ANILIST_MEDIA_FIELDS = `
   }
 `;
 
+// * only the details page needs these, search results stay light
+const ANILIST_DETAILS_FIELDS = `
+  fragment DetailsFields on Media {
+    title { native }
+    bannerImage
+    genres
+    status
+    chapters
+    volumes
+    countryOfOrigin
+    source
+    siteUrl
+    trailer { id site }
+    staff(sort: [RELEVANCE], perPage: 6) {
+      edges { role node { name { full } } }
+    }
+    characters(sort: [ROLE, RELEVANCE], perPage: 15) {
+      edges { role node { name { full } image { medium } } }
+    }
+  }
+`;
+
 // * on AniList light novels are type MANGA with format NOVEL, so manga and
 // * light novels are told apart by the format filter only
 export const ANILIST_MANGA_FORMAT_FILTER = 'format_not_in: [NOVEL]';
@@ -35,9 +57,11 @@ export const buildSearchQuery = (formatFilter: string) => `
 
 export const buildGetQuery = (formatFilter: string) => `
   ${ANILIST_MEDIA_FIELDS}
+  ${ANILIST_DETAILS_FIELDS}
   query ($id: Int!) {
     Media(id: $id, type: MANGA, ${formatFilter}, isAdult: false) {
       ...MediaFields
+      ...DetailsFields
     }
   }
 `;

@@ -17,6 +17,8 @@ import {
   MEDIA_LIST_CACHE_PREFIX,
   MEDIA_LIST_CACHE_TTL_SECONDS,
 } from '../const/media.const';
+import { MediaDetailsDto } from '../dto/response/media-details-response.dto';
+import { emptyMediaDetails } from '../lib/media-details';
 
 @Injectable()
 export class MediaService {
@@ -53,6 +55,21 @@ export class MediaService {
     if (!media) throw new NotFoundException('Media not found');
 
     return media;
+  }
+
+  // * media added before details existed gets them on its first view
+  public async getDetails(id: string): Promise<MediaDetailsDto> {
+    const media = await this.mediaRepository.findDetails(id);
+    if (!media) throw new NotFoundException('Media not found');
+    if (media.details) return media.details as unknown as MediaDetailsDto;
+
+    const { details } = await this.getProvider(media.type).getById(
+      media.externalId,
+    );
+    if (!details) return emptyMediaDetails();
+
+    await this.mediaRepository.saveDetails(id, details);
+    return details;
   }
 
   public searchByTitle(title: string) {

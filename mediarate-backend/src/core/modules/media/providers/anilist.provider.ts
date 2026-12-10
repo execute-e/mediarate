@@ -1,11 +1,14 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { MediaProvider } from '../types/media.types';
+import { ExternalMediaWithDetails, MediaProvider } from '../types/media.types';
+import { MediaDetailsDto } from '../dto/response/media-details-response.dto';
+import { toCountryName, toFacts } from '../lib/media-details';
 import { MediaPlatform, MediaType } from '@/generated/prisma/enums';
 import { ExternalMediaResponseDto } from '../dto/response/external-media-response.dto';
 import { AnilistClient } from '../clients/anilist/anilist.client';
 import {
   AnilistMedia,
   AnilistMediaData,
+  AnilistMediaDetails,
   AnilistSearchData,
 } from '../clients/anilist/anilist.types';
 import {
@@ -19,6 +22,13 @@ import {
   ANILIST_SCORE_DIVIDER,
   ANILIST_SEARCH_PER_PAGE,
 } from '../clients/anilist/anilist.const';
+
+// * "NOT_YET_RELEASED" -> "Not yet released"
+function fromEnum(value?: string | null) {
+  if (!value) return null;
+  const text = value.replace(/_/g, ' ').toLowerCase();
+  return text[0].toUpperCase() + text.slice(1);
+}
 
 // * manga and light novels live in the same AniList catalog and differ only
 // * by format, so each of them is a thin subclass that sets the type and filter
@@ -91,7 +101,46 @@ export abstract class AnilistProvider implements MediaProvider {
     return result;
   }
 
-  public async getById(id: string): Promise<ExternalMediaResponseDto> {
+  private toDetails(data: AnilistMediaDetails): MediaDetailsDto {
+    const staff = data.staff?.edges ?? [];
+    // * roles look like "Story & Art", "Art", "Translator (English)"
+    const staffNames = (role: RegExp) =>
+      staff.flatMap((e) =>
+        role.test(e.role) && e.node.name.full ? [e.node.name.full] : [],
+      );
+
+    return {
+      tagline: null,
+      originalTitle: data.title.native ?? null,
+      backdropUrl: data.bannerImage ?? null,
+      genres: data.genres ?? [],
+      facts: toFacts([
+        ['Story', staffNames(/^(original )?(story|creator)/i)],
+        ['Art', staffNames(/^(story & )?(art|illustration)/i)],
+        ['Status', fromEnum(data.status)],
+        ['Volumes', data.volumes],
+        ['Chapters', data.chapters],
+        ['Source', fromEnum(data.source)],
+        ['Country', toCountryName(data.countryOfOrigin)],
+      ]),
+      people: (data.characters?.edges ?? []).flatMap((e) =>
+        e.node.name.full
+          ? [
+              {
+                name: e.node.name.full,
+                role: fromEnum(e.role),
+                imageUrl: e.node.image?.medium ?? null,
+              },
+            ]
+          : [],
+      ),
+      trailerYoutubeId:
+        data.trailer?.site === 'youtube' ? data.trailer.id : null,
+      links: data.siteUrl ? [{ label: 'AniList', url: data.siteUrl }] : [],
+    };
+  }
+
+  public async getById(id: string): Promise<ExternalMediaWithDetails> {
     // * AniList ids are Int, a non-number would be a graphql validation error
     if (!/^\d+$/.test(id))
       throw new BadRequestException(`Invalid ${this.type.toLowerCase()} id`);
@@ -101,6 +150,9 @@ export abstract class AnilistProvider implements MediaProvider {
       { id: Number(id) },
     );
 
-    return this.normalizeData(data.Media);
+    return {
+      ...this.normalizeData(data.Media),
+      details: this.toDetails(data.Media),
+    };
   }
 }

@@ -10,6 +10,7 @@ import { Request } from 'express';
 import { GetMediaListQuery } from '../dto/request/get-media-list.dto';
 import { MediaListResponseDto } from '../dto/response/media-list-response.dto';
 import { SearchMediaByTitleQuery } from '../dto/request/search-media.dto';
+import { MediaDetailsDto } from '../dto/response/media-details-response.dto';
 import { Throttle } from '@nestjs/throttler';
 import {
   EXTERNAL_SEARCH_THROTTLE,
@@ -51,6 +52,12 @@ export class MediaController {
   @ApiOkResponse({ type: MediaResponseDto })
   public async getById(@Param('id') id: string): Promise<MediaResponseDto> {
     return this.mediaService.getById(id);
+  }
+
+  @Get(':id/details')
+  @ApiOkResponse({ type: MediaDetailsDto })
+  public async getDetails(@Param('id') id: string): Promise<MediaDetailsDto> {
+    return this.mediaService.getDetails(id);
   }
 
   @Auth()

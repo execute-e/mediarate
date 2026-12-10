@@ -58,6 +58,20 @@ export class OpenLibraryClient {
     return work;
   }
 
+  // * authors, page and edition counts are only in the search index
+  public async getWorkStats(workKey: string) {
+    const params = new URLSearchParams({
+      q: `key:${workKey}`,
+      limit: '1',
+      fields: 'key,author_name,number_of_pages_median,edition_count,language',
+    });
+    const { docs } = await this.get<OpenLibrarySearchResponse>(
+      `/search.json?${params}`,
+    );
+
+    return docs[0];
+  }
+
   public getRatings(workKey: string) {
     return this.get<OpenLibraryRatings>(`${workKey}/ratings.json`);
   }

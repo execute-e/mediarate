@@ -36,3 +36,7 @@ export const SUGGEST_MEDIA_THROTTLE = { default: { ttl: hours(1), limit: 20 } };
 export const REVIEW_WRITE_THROTTLE = {
   default: { ttl: minutes(1), limit: 20 },
 };
+
+export const LIST_WRITE_THROTTLE = {
+  default: { ttl: minutes(1), limit: 30 },
+};

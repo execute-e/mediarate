@@ -20,6 +20,7 @@ import {
   Book,
   BookText,
   Clapperboard,
+  ListVideo,
   Tv,
   type LucideIcon,
 } from "lucide-react";
@@ -82,6 +83,31 @@ export function AppSidebar() {
                 </SidebarMenuItem>
               );
             })}
+          </SidebarMenu>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-xs tracking-widest text-sidebar-foreground/60 uppercase">
+            Community
+          </SidebarGroupLabel>
+          <SidebarMenu>
+            <SidebarMenuItem
+              className="reveal"
+              style={{ "--i": MEDIA_NAV.length } as React.CSSProperties}
+            >
+              <SidebarMenuButton
+                asChild
+                isActive={isNavItemActive(pathname, ROUTES.lists())}
+                className="h-10 gap-3 rounded-lg text-base transition-all duration-300 hover:translate-x-1 data-active:bg-pop data-active:font-semibold data-active:text-pop-foreground [&_svg]:size-5"
+              >
+                <Link
+                  href={ROUTES.lists()}
+                  onClick={() => setOpenMobile(false)}
+                >
+                  <ListVideo />
+                  User lists
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>

@@ -18,6 +18,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MediaStatusSelect } from "@/src/features/set-media-status";
+import { AddToListButton } from "@/src/features/add-to-list";
 import { MediaReviews } from "@/src/widgets/media-reviews";
 import { RatingStat } from "./rating-stat";
 
@@ -94,7 +95,10 @@ export function MediaPage({ id }: MediaPageProps) {
                 />
               </div>
 
-              <MediaStatusSelect mediaId={data.id} />
+              <div className="flex flex-wrap items-center gap-3 empty:hidden">
+                <MediaStatusSelect mediaId={data.id} />
+                <AddToListButton mediaId={data.id} />
+              </div>
 
               {data.description && (
                 <Typography variant={"p"} className="max-w-prose">

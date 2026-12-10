@@ -40,4 +40,18 @@ export const BACKEND_ROUTES = {
   myStatus: (mediaId: string) => `media/${mediaId}/status/me`,
   userStatuses: (username: string, query: Parameters<typeof toSearchParams>[0]) =>
     `statuses/user/${encodeURIComponent(username)}?${toSearchParams(query)}`,
+
+  // * user lists
+  publicLists: (query: Parameters<typeof toSearchParams>[0]) =>
+    `lists?${toSearchParams(query)}`,
+  myLists: (query: Parameters<typeof toSearchParams>[0]) =>
+    `lists/me?${toSearchParams(query)}`,
+  userLists: (username: string, query: Parameters<typeof toSearchParams>[0]) =>
+    `lists/user/${encodeURIComponent(username)}?${toSearchParams(query)}`,
+  createList: () => "lists",
+  list: (id: string) => `lists/${encodeURIComponent(id)}`,
+  listItems: (id: string, query: Parameters<typeof toSearchParams>[0]) =>
+    `lists/${encodeURIComponent(id)}/items?${toSearchParams(query)}`,
+  listItem: (id: string, mediaId: string) =>
+    `lists/${encodeURIComponent(id)}/items/${encodeURIComponent(mediaId)}`,
 };

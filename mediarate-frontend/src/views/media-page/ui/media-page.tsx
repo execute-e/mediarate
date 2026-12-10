@@ -17,6 +17,7 @@ import { ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { MediaStatusSelect } from "@/src/features/set-media-status";
 import { MediaReviews } from "@/src/widgets/media-reviews";
 import { RatingStat } from "./rating-stat";
 
@@ -92,6 +93,8 @@ export function MediaPage({ id }: MediaPageProps) {
                   rating={formatRating(data.externalRating)}
                 />
               </div>
+
+              <MediaStatusSelect mediaId={data.id} />
 
               {data.description && (
                 <Typography variant={"p"} className="max-w-prose">

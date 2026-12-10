@@ -372,6 +372,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/media/{mediaId}/status/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MediaStatusController_getMine_v1"];
+        put: operations["MediaStatusController_setMine_v1"];
+        post?: never;
+        delete: operations["MediaStatusController_deleteMine_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/statuses/user/{username}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MediaStatusFeedController_getListByUser_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -563,6 +595,48 @@ export interface components {
         };
         ReviewWithMediaListResponseDto: {
             items: components["schemas"]["ReviewWithMediaResponseDto"][];
+            total: number;
+            page: number;
+            limit: number;
+            totalPages: number;
+        };
+        MediaStatusResponseDto: {
+            id: string;
+            /** @enum {string} */
+            status: "PLANNED" | "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED";
+            mediaId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        MyMediaStatusResponseDto: {
+            status: components["schemas"]["MediaStatusResponseDto"] | null;
+        };
+        SetMediaStatusDto: {
+            /** @enum {string} */
+            status: "PLANNED" | "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED";
+        };
+        MediaStatusMediaDto: {
+            id: string;
+            title: string;
+            imageUrl: string | null;
+            /** @enum {string} */
+            type: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL" | "BOOK";
+        };
+        MediaStatusWithMediaResponseDto: {
+            id: string;
+            /** @enum {string} */
+            status: "PLANNED" | "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED";
+            mediaId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            media: components["schemas"]["MediaStatusMediaDto"];
+        };
+        MediaStatusWithMediaListResponseDto: {
+            items: components["schemas"]["MediaStatusWithMediaResponseDto"][];
             total: number;
             page: number;
             limit: number;
@@ -884,7 +958,7 @@ export interface operations {
     };
     MediaController_getList_v1: {
         parameters: {
-            query: {
+            query?: {
                 page?: number;
                 limit?: number;
                 type?: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL" | "BOOK";
@@ -1147,6 +1221,96 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReviewWithMediaListResponseDto"];
+                };
+            };
+        };
+    };
+    MediaStatusController_getMine_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mediaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyMediaStatusResponseDto"];
+                };
+            };
+        };
+    };
+    MediaStatusController_setMine_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mediaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetMediaStatusDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaStatusResponseDto"];
+                };
+            };
+        };
+    };
+    MediaStatusController_deleteMine_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mediaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MediaStatusFeedController_getListByUser_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                status?: "PLANNED" | "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED";
+            };
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaStatusWithMediaListResponseDto"];
                 };
             };
         };

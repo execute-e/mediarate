@@ -35,4 +35,9 @@ export const BACKEND_ROUTES = {
   userReviews: (username: string, query: Parameters<typeof toSearchParams>[0]) =>
     `reviews/user/${encodeURIComponent(username)}?${toSearchParams(query)}`,
   latestReviews: (limit: number) => `reviews/latest?${toSearchParams({ limit })}`,
+
+  // * media status
+  myStatus: (mediaId: string) => `media/${mediaId}/status/me`,
+  userStatuses: (username: string, query: Parameters<typeof toSearchParams>[0]) =>
+    `statuses/user/${encodeURIComponent(username)}?${toSearchParams(query)}`,
 };

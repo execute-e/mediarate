@@ -22,6 +22,7 @@ model User {
   refreshTokens RefreshToken[]
   reviews       Review[]
   mediaStatuses MediaStatus[]
+  lists         UserList[]
   avatarUrl     String?
   bannerUrl     String?
   suggestedMedia Media[]
@@ -117,6 +118,43 @@ enum MediaStatusType {
   COMPLETED
 }
 
+// * a collection of media a user puts together and names themselves.
+// * private ones are visible only to their owner
+model UserList {
+  id          String  @id @default(cuid())
+  name        String
+  description String?
+  isPublic    Boolean @default(false)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  items UserListItem[]
+
+  createdAt DateTime @default(now())
+  // * also bumped when media is added or removed
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, updatedAt])
+  @@index([isPublic, updatedAt])
+}
+
+model UserListItem {
+  id String @id @default(cuid())
+
+  listId String
+  list   UserList @relation(fields: [listId], references: [id], onDelete: Cascade)
+
+  mediaId String
+  media   Media  @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([listId, mediaId])
+  @@index([listId, createdAt])
+  @@index([mediaId])
+}
+
 model Media {
   id          String   @id @default(cuid())
   title       String
@@ -132,6 +170,7 @@ model Media {
 
   reviews Review[]
   statuses MediaStatus[]
+  listItems UserListItem[]
   ratingSum Int @default(0)
   ratingCount Int @default(0)
   averageRating Float?

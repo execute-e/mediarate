@@ -2,3 +2,7 @@
 # created by deploy.sh on the server
 .release
 .deploy.lock
+
+# instructions for AI assistants, kept local
+CLAUDE.md
+AGENTS.md

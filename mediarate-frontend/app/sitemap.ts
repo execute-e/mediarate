@@ -46,7 +46,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const mediaIds = (await Promise.all(types.map(getAllMediaIds))).flat();
 
   return [
-    { url: `${siteUrl}${ROUTES.home()}`, changeFrequency: "daily", priority: 1 },
+    {
+      url: `${siteUrl}${ROUTES.home()}`,
+      changeFrequency: "daily",
+      priority: 1,
+    },
+    {
+      url: `${siteUrl}${ROUTES.lists()}`,
+      changeFrequency: "daily",
+      priority: 0.7,
+    },
     ...types.map((type) => ({
       url: `${siteUrl}${ROUTES.discoverByType(MEDIA_TYPE_TO_SLUG[type])}`,
       changeFrequency: "daily" as const,

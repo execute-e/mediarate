@@ -18,4 +18,6 @@ export const ROUTES = {
   discover: () => "/discover",
   discoverByType: (type: string) => `/discover/${type}`,
   media: (id: string) => `/media/${id}`,
+  lists: () => "/lists",
+  list: (id: string) => `/lists/${id}`,
 };

@@ -36,6 +36,16 @@ export class MediaRepository {
     });
   }
 
+  // * every type competes together; entries without a poster are useless here
+  public findTopWithPoster(limit: number) {
+    return this.prisma.media.findMany({
+      where: { imageUrl: { not: null } },
+      select: MEDIA_PUBLIC_SELECT,
+      orderBy: [...MEDIA_SORT_ORDER_BY.rating, { id: 'asc' }],
+      take: limit,
+    });
+  }
+
   public findById(id: string) {
     return this.prisma.media.findUnique({
       where: { id },

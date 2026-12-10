@@ -26,6 +26,15 @@ export const MediaApi = {
       queryFn: () => getMediaList(query),
       placeholderData: keepPreviousData,
     }),
+  randomTopQueryOptions: () =>
+    queryOptions({
+      queryKey: [MediaApi.baseKey, "random-top"],
+      queryFn: getRandomTopMedia,
+      // * every answer is a new random pick: keep it while the page is open,
+      // * so the posters don't change under the user, and drop it on leave
+      staleTime: Infinity,
+      gcTime: 0,
+    }),
   searchMissingQueryOptions: (type: MediaType, searchQuery: string) =>
     queryOptions({
       queryKey: [MediaApi.baseKey, "search-missing", type, searchQuery],
@@ -67,6 +76,10 @@ export async function searchMediaByTitle(searchQuery: string) {
 
 export async function getMediaList(query: MediaListQuery) {
   return nestApi.get<MediaList>(BACKEND_ROUTES.mediaList(query));
+}
+
+export async function getRandomTopMedia() {
+  return nestApi.get<Media[]>(BACKEND_ROUTES.randomTopMedia());
 }
 
 export async function getMediaById(id: string) {

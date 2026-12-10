@@ -25,7 +25,7 @@ export function Header({ user }: HeaderProps) {
   const isSearchOpen = searchOpenOn === pathname;
 
   return (
-    <header className="fixed z-5 h-10 w-full border-b bg-background/75 backdrop-blur-xl backdrop-saturate-150 sm:h-12 md:h-14">
+    <header className="fixed z-5 h-10 w-full border-b bg-background sm:h-12 md:h-14 pointer-fine:bg-background/75 pointer-fine:backdrop-blur-xl pointer-fine:backdrop-saturate-150">
       <div className="relative px-5 flex justify-between items-center gap-3 h-full">
         <div className="flex shrink-0 items-center gap-2 sm:gap-6">
           <div className="flex items-center gap-2">

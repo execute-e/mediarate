@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Geist, Geist_Mono, Inter } from "next/font/google";
+import { Space_Grotesk, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/src/shared/lib/cookie/cookie-utils";
 import { Providers } from "./providers";
@@ -22,11 +22,6 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const display = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-display-face",
-});
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
 });
 
 const geistMono = Geist_Mono({
@@ -75,7 +70,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={cn(
         "h-full",
         "antialiased",
-        geistSans.variable,
         geistMono.variable,
         "font-sans",
         inter.variable,

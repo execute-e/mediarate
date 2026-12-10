@@ -44,7 +44,7 @@ export function MediaStatusCard({
           />
         )}
         {showStatus && (
-          <span className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-background/90 px-2 py-0.5 text-xs font-semibold text-foreground shadow-sm backdrop-blur">
+          <span className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-background/95 px-2 py-0.5 text-xs font-semibold text-foreground shadow-sm">
             <MediaStatusIcon status={item.status} className="size-3.5" />
             {MEDIA_STATUS_LABELS[item.status]}
           </span>

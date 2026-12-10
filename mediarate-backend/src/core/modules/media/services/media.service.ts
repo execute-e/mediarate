@@ -16,9 +16,13 @@ import { RedisCacheService } from '@/shared/cache/redis-cache.service';
 import {
   MEDIA_LIST_CACHE_PREFIX,
   MEDIA_LIST_CACHE_TTL_SECONDS,
+  RANDOM_TOP_CACHE_KEY,
+  RANDOM_TOP_COUNT,
+  RANDOM_TOP_POOL_SIZE,
 } from '../const/media.const';
 import { MediaDetailsDto } from '../dto/response/media-details-response.dto';
 import { emptyMediaDetails } from '../lib/media-details';
+import { pickRandom } from '../lib/pick-random';
 
 @Injectable()
 export class MediaService {
@@ -70,6 +74,17 @@ export class MediaService {
 
     await this.mediaRepository.saveDetails(id, details);
     return details;
+  }
+
+  // * the pool is cached, the pick is not: every visit gets its own posters
+  public async getRandomTop() {
+    const pool = await this.cache.getOrSet(
+      RANDOM_TOP_CACHE_KEY,
+      MEDIA_LIST_CACHE_TTL_SECONDS,
+      () => this.mediaRepository.findTopWithPoster(RANDOM_TOP_POOL_SIZE),
+    );
+
+    return pickRandom(pool, RANDOM_TOP_COUNT);
   }
 
   public searchByTitle(title: string) {

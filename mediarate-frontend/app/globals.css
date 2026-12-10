@@ -15,7 +15,6 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --animate-fade-up: fade-up 0.6s var(--ease-out-expo) both;
   --animate-float: float 6s ease-in-out infinite;
-  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -148,12 +147,6 @@
   }
 }
 
-@keyframes shimmer {
-  to {
-    background-position: -200% 0;
-  }
-}
-
 @keyframes draw {
   from {
     transform: scaleX(0);
@@ -186,27 +179,16 @@
     scrollbar-color: color-mix(in oklch, var(--foreground) 20%, transparent)
       transparent;
   }
-  /* * a faint paper grain: a texture, not a gradient */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    pointer-events: none;
-    opacity: 0.035;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-  .dark body::before {
-    opacity: 0.05;
-    mix-blend-mode: soft-light;
-  }
 }
 
 @layer utilities {
-  /* * staggered entrance: set --i on each child */
-  .reveal {
-    animation: fade-up 0.7s var(--ease-out-expo) both;
-    animation-delay: calc(var(--i, 0) * 60ms);
+  /* * staggered entrance: set --i on each child. skipped on touch devices,
+     dozens of cards animating at once make them stutter */
+  @media (pointer: fine) {
+    .reveal {
+      animation: fade-up 0.7s var(--ease-out-expo) both;
+      animation-delay: calc(var(--i, 0) * 60ms);
+    }
   }
   /* * hand-drawn marker line under a word */
   .marker {

@@ -21,6 +21,7 @@ export const BACKEND_ROUTES = {
     `media/search-by-title?${new URLSearchParams({ searchQuery })}`,
   mediaList: (query: Parameters<typeof toSearchParams>[0]) =>
     `media?${toSearchParams(query)}`,
+  randomTopMedia: () => "media/random-top",
   mediaById: (id: string) => `media/${id}`,
   mediaExtras: (id: string) => `media/${id}/details`,
   searchMissingMedia: (query: { type: string; searchQuery: string }) =>

@@ -3,13 +3,13 @@
 import {
   formatRating,
   isUnoptimizedImage,
-  useMediaList,
+  useRandomTopMedia,
 } from "@/src/entities/media";
 import { ROUTES } from "@/src/shared/const/routes";
 import { cn } from "cn";
 import Image from "next/image";
 import Link from "next/link";
-import { type CSSProperties, useMemo } from "react";
+import { type CSSProperties } from "react";
 
 // * how each poster of the fan sits: rotation and shift from the center
 const FAN = [
@@ -18,40 +18,12 @@ const FAN = [
   { rotate: "9deg", x: "62%", y: "14px", z: 2 },
 ];
 
-// * the pool the posters are drawn from: the top of the whole catalog, any type
-const HERO_POOL_SIZE = 100;
-const HERO_POSTER_COUNT = FAN.length;
-
-// * partial Fisher-Yates: only the first `count` slots get shuffled
-function pickRandom<T>(list: T[], count: number) {
-  const copy = [...list];
-  for (let i = 0; i < Math.min(count, copy.length); i++) {
-    const j = i + Math.floor(Math.random() * (copy.length - i));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy.slice(0, count);
-}
-
 // * three random posters from the top 100 of all media, fanned out; real data,
 // * so every poster is a link
 export function HeroPosters() {
-  // * no type: movies, TV shows, manga, light novels and books compete together
-  const { data } = useMediaList({ sort: "rating", limit: HERO_POOL_SIZE });
+  const { data: items } = useRandomTopMedia();
 
-  // * memoized on the data, otherwise every re-render would reshuffle the posters.
-  // * the data only arrives on the client, so there is no hydration mismatch.
-  // * entries without a poster would show as blank cards
-  const items = useMemo(
-    () =>
-      data &&
-      pickRandom(
-        data.items.filter((m) => m.imageUrl),
-        HERO_POSTER_COUNT,
-      ),
-    [data],
-  );
-
-  if (!items || items.length < HERO_POSTER_COUNT) return null;
+  if (!items || items.length < FAN.length) return null;
 
   return (
     <div

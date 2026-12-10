@@ -29,6 +29,12 @@ export class MediaController {
     return this.mediaService.getList(query);
   }
 
+  @Get('random-top')
+  @ApiOkResponse({ type: [MediaResponseDto] })
+  public async getRandomTop(): Promise<MediaResponseDto[]> {
+    return this.mediaService.getRandomTop();
+  }
+
   @Get('search-by-title')
   @ApiOkResponse({ type: [MediaResponseDto] })
   public async searchMediaByTitle(

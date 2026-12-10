@@ -11,6 +11,7 @@ export {
 export { useMediaDetails } from "./hooks/useMediaDetails";
 export { useMediaExtras } from "./hooks/useMediaExtras";
 export { useMediaList } from "./hooks/useMediaList";
+export { useRandomTopMedia } from "./hooks/useRandomTopMedia";
 export { MediaCard } from "./ui/media-card";
 export { MediaGrid, MediaGridSkeleton } from "./ui/media-grid";
 export { formatRating, getReleaseYear, isUnoptimizedImage } from "./lib/format";

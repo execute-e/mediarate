@@ -43,7 +43,7 @@ export function MediaCard({ media }: MediaCardProps) {
         )}
         {/* * the rating slides in over the poster on hover */}
         {rating && (
-          <span className="absolute top-2 left-2 translate-y-1 rounded-full bg-background/90 px-2 py-0.5 text-xs font-semibold text-foreground opacity-0 shadow-sm backdrop-blur transition-all duration-300 ease-(--ease-out-expo) group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+          <span className="absolute top-2 left-2 translate-y-1 rounded-full bg-background/95 px-2 py-0.5 text-xs font-semibold text-foreground opacity-0 shadow-sm transition-[translate,opacity] duration-300 ease-(--ease-out-expo) group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
             <RatingValue value={rating} />
           </span>
         )}

@@ -45,6 +45,11 @@ export const MEDIA_SORT_ORDER_BY = {
 export const MEDIA_LIST_CACHE_TTL_SECONDS = 60;
 export const MEDIA_LIST_CACHE_PREFIX = 'media:list:v1:';
 
+// * the home page shows a few random posters out of the best rated titles
+export const RANDOM_TOP_POOL_SIZE = 100;
+export const RANDOM_TOP_COUNT = 3;
+export const RANDOM_TOP_CACHE_KEY = 'media:random-top:v1';
+
 export const MEDIA_YEAR_MIN = 1870;
 export const MEDIA_YEAR_MAX = new Date().getFullYear() + 10;
 

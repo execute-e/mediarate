@@ -31,14 +31,20 @@ export function MediaReviews({ mediaId }: MediaReviewsProps) {
   );
 
   return (
-    <section className="mt-4 flex max-w-3xl flex-col gap-6">
+    <section className="flex max-w-3xl flex-col gap-6">
       <div className="flex flex-col gap-3">
-        <Typography variant={"h3"}>Your review</Typography>
+        <Typography variant={"h3"} className="flex items-center gap-3">
+          <span aria-hidden className="h-5 w-1 rounded-full bg-primary" />
+          Your review
+        </Typography>
         <MyReview mediaId={mediaId} />
       </div>
 
       <div className="flex flex-col gap-3">
-        <Typography variant={"h3"}>Reviews</Typography>
+        <Typography variant={"h3"} className="flex items-center gap-3">
+          <span aria-hidden className="h-5 w-1 rounded-full bg-primary" />
+          Reviews
+        </Typography>
 
         {isLoading && <Skeleton className="h-32 w-full" />}
 

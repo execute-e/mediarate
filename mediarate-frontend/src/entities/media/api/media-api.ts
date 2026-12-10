@@ -5,6 +5,7 @@ import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import {
   ExternalMedia,
   Media,
+  MediaExtras,
   MediaList,
   MediaListQuery,
   MediaType,
@@ -30,6 +31,14 @@ export const MediaApi = {
       queryKey: [MediaApi.baseKey, "search-missing", type, searchQuery],
       queryFn: () => searchMissingMedia(type, searchQuery),
       placeholderData: keepPreviousData,
+    }),
+  extrasQueryOptions: (id: string) =>
+    queryOptions({
+      queryKey: [MediaApi.baseKey, "extras", id],
+      queryFn: () => getMediaExtras(id),
+      // * they barely ever change
+      staleTime: 60 * 60 * 1000,
+      retry: 1,
     }),
   byIdQueryOptions: (id: string) =>
     queryOptions({
@@ -62,6 +71,10 @@ export async function getMediaList(query: MediaListQuery) {
 
 export async function getMediaById(id: string) {
   return nestApi.get<Media>(BACKEND_ROUTES.mediaById(id));
+}
+
+export async function getMediaExtras(id: string) {
+  return nestApi.get<MediaExtras>(BACKEND_ROUTES.mediaExtras(id));
 }
 
 export async function searchMissingMedia(type: MediaType, searchQuery: string) {

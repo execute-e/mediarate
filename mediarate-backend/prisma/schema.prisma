@@ -167,6 +167,9 @@ model Media {
   platform   MediaPlatform
   externalId String
   externalRating   Float?
+  // * genres, cast, trailer and the like (MediaDetailsDto). only the media page
+  // * reads it. null until fetched: media added earlier gets it on the first view
+  details    Json?
 
   reviews Review[]
   statuses MediaStatus[]

@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/src/shared/components/ui/select";
+import { cn } from "cn";
 import { useChangeMyStatus } from "../hooks/useChangeMyStatus";
 import { useMyStatus } from "../hooks/useMyStatus";
 
@@ -22,9 +23,10 @@ const NO_STATUS = "none";
 
 interface MediaStatusSelectProps {
   mediaId: string;
+  className?: string;
 }
 
-export function MediaStatusSelect({ mediaId }: MediaStatusSelectProps) {
+export function MediaStatusSelect({ mediaId, className }: MediaStatusSelectProps) {
   const session = useSession();
   const { status, isLoading } = useMyStatus(mediaId, !!session);
   const { mutate, isPending } = useChangeMyStatus(mediaId);
@@ -41,7 +43,7 @@ export function MediaStatusSelect({ mediaId }: MediaStatusSelectProps) {
       }
       disabled={isLoading || isPending}
     >
-      <SelectTrigger className="w-44" aria-label="Your status">
+      <SelectTrigger className={cn("w-44", className)} aria-label="Your status">
         <SelectValue placeholder="Change status" />
       </SelectTrigger>
       <SelectContent>

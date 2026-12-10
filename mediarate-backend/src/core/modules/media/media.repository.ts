@@ -4,12 +4,22 @@ import { SuggestMediaDto } from './dto/request/suggest-media.dto';
 import { Prisma } from '@/generated/prisma/client';
 import { MEDIA_PUBLIC_SELECT, MEDIA_SORT_ORDER_BY } from './const/media.const';
 import { GetMediaListQuery } from './dto/request/get-media-list.dto';
-import { ExternalMediaResponseDto } from './dto/response/external-media-response.dto';
+import { ExternalMediaWithDetails } from './types/media.types';
+import { MediaDetailsDto } from './dto/response/media-details-response.dto';
 
 type ExternalMediaData = Pick<
-  ExternalMediaResponseDto,
-  'title' | 'description' | 'imageUrl' | 'releaseDate' | 'externalRating'
+  ExternalMediaWithDetails,
+  | 'title'
+  | 'description'
+  | 'imageUrl'
+  | 'releaseDate'
+  | 'externalRating'
+  | 'details'
 >;
+
+// * Prisma's json type wants an index signature, which a class doesn't have
+const toJson = (details?: MediaDetailsDto) =>
+  details as Prisma.InputJsonObject | undefined;
 
 @Injectable()
 export class MediaRepository {
@@ -43,9 +53,27 @@ export class MediaRepository {
     });
   }
 
-  public createMedia(dto: Prisma.MediaCreateInput) {
+  public findDetails(id: string) {
+    return this.prisma.media.findUnique({
+      where: { id },
+      select: { type: true, externalId: true, details: true },
+    });
+  }
+
+  public saveDetails(id: string, details: MediaDetailsDto) {
+    return this.prisma.media.update({
+      where: { id },
+      data: { details: toJson(details) },
+      select: { id: true },
+    });
+  }
+
+  public createMedia({
+    details,
+    ...data
+  }: Omit<Prisma.MediaCreateInput, 'details'> & { details?: MediaDetailsDto }) {
     return this.prisma.media.create({
-      data: dto,
+      data: { ...data, details: toJson(details) },
       select: MEDIA_PUBLIC_SELECT,
     });
   }
@@ -67,7 +95,14 @@ export class MediaRepository {
   }
 
   public updateExternalData(id: string, data: ExternalMediaData) {
-    const { title, description, imageUrl, releaseDate, externalRating } = data;
+    const {
+      title,
+      description,
+      imageUrl,
+      releaseDate,
+      externalRating,
+      details,
+    } = data;
 
     return this.prisma.media.update({
       where: { id },
@@ -77,6 +112,7 @@ export class MediaRepository {
         imageUrl,
         releaseDate,
         externalRating,
+        details: toJson(details),
         syncedAt: new Date(),
       },
       select: { id: true },

@@ -9,6 +9,7 @@ export {
   suggestMedia,
 } from "./api/media-api";
 export { useMediaDetails } from "./hooks/useMediaDetails";
+export { useMediaExtras } from "./hooks/useMediaExtras";
 export { useMediaList } from "./hooks/useMediaList";
 export { MediaCard } from "./ui/media-card";
 export { MediaGrid, MediaGridSkeleton } from "./ui/media-grid";
@@ -26,6 +27,8 @@ export {
 export type { MediaTypeSlug } from "./const/media-types";
 export type {
   Media,
+  MediaExtras,
+  MediaPerson,
   ExternalMedia,
   SuggestMediaBody,
   MediaType,

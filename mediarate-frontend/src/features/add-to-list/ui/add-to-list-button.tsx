@@ -17,7 +17,12 @@ import { ListPlus, Plus } from "lucide-react";
 import { useState } from "react";
 import { useToggleListItem } from "../hooks/useToggleListItem";
 
-export function AddToListButton({ mediaId }: { mediaId: string }) {
+interface AddToListButtonProps {
+  mediaId: string;
+  className?: string;
+}
+
+export function AddToListButton({ mediaId, className }: AddToListButtonProps) {
   const session = useSession();
   const [isMenuOpen, setMenuOpen] = useState(false);
   const [isDialogOpen, setDialogOpen] = useState(false);
@@ -32,7 +37,7 @@ export function AddToListButton({ mediaId }: { mediaId: string }) {
       {/* * not modal, so it doesn't fight the dialog for focus */}
       <DropdownMenu open={isMenuOpen} onOpenChange={setMenuOpen} modal={false}>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline">
+          <Button variant="outline" className={className}>
             <ListPlus />
             Add to list
           </Button>

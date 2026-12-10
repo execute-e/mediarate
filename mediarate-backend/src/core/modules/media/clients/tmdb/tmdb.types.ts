@@ -166,3 +166,40 @@ export interface TmdbTvDetails {
   vote_average: number;
   vote_count: number;
 }
+
+// * the extra blocks come with append_to_response
+export interface TmdbVideo {
+  key: string;
+  site: string;
+  type: string;
+  official: boolean;
+}
+
+export interface TmdbCastMember {
+  name: string;
+  character: string;
+  profile_path: string | null;
+}
+
+export interface TmdbCrewMember {
+  name: string;
+  job: string;
+}
+
+export interface TmdbMovieFullDetails extends TmdbMovieDetails {
+  credits?: { cast: TmdbCastMember[]; crew: TmdbCrewMember[] };
+  videos?: { results: TmdbVideo[] };
+}
+
+// * aggregate_credits covers all seasons, an actor may have played several roles
+export interface TmdbTvCastMember {
+  name: string;
+  roles: { character: string }[];
+  profile_path: string | null;
+}
+
+export interface TmdbTvFullDetails extends TmdbTvDetails {
+  aggregate_credits?: { cast: TmdbTvCastMember[] };
+  videos?: { results: TmdbVideo[] };
+  external_ids?: { imdb_id: string | null };
+}

@@ -276,6 +276,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/media/{id}/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MediaController_getDetails_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/media/missing-media": {
         parameters: {
             query?: never;
@@ -629,6 +645,29 @@ export interface components {
             /** Format: date-time */
             releaseDate: string | null;
             externalRating: number | null;
+        };
+        MediaFactDto: {
+            label: string;
+            value: string;
+        };
+        MediaPersonDto: {
+            name: string;
+            role: string | null;
+            imageUrl: string | null;
+        };
+        MediaLinkDto: {
+            label: string;
+            url: string;
+        };
+        MediaDetailsDto: {
+            tagline: string | null;
+            originalTitle: string | null;
+            backdropUrl: string | null;
+            genres: string[];
+            facts: components["schemas"]["MediaFactDto"][];
+            people: components["schemas"]["MediaPersonDto"][];
+            trailerYoutubeId: string | null;
+            links: components["schemas"]["MediaLinkDto"][];
         };
         SuggestMediaDto: {
             externalId: string;
@@ -1207,6 +1246,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MediaResponseDto"];
+                };
+            };
+        };
+    };
+    MediaController_getDetails_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDetailsDto"];
                 };
             };
         };

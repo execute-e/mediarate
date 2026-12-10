@@ -1,3 +1,5 @@
+import { NotFoundException } from '@nestjs/common';
+import { MediaProvider } from '../types/media.types';
 import { MediaService } from './media.service';
 import { MediaRepository } from '../media.repository';
 import { RedisCacheService } from '@/shared/cache/redis-cache.service';
@@ -78,5 +80,52 @@ describe('MediaService.getList caching', () => {
 
     expect(cache.getOrSet).not.toHaveBeenCalled();
     expect(repository.getList).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('MediaService.getDetails', () => {
+  const details = { genres: ['Drama'] };
+  let repository: { findDetails: jest.Mock; saveDetails: jest.Mock };
+  let provider: { type: 'MOVIE'; getById: jest.Mock };
+  let service: MediaService;
+
+  beforeEach(() => {
+    repository = { findDetails: jest.fn(), saveDetails: jest.fn() };
+    provider = {
+      type: 'MOVIE',
+      getById: jest.fn().mockResolvedValue({ details }),
+    };
+    service = new MediaService(
+      [provider as unknown as MediaProvider],
+      repository as unknown as MediaRepository,
+      {} as RedisCacheService,
+    );
+  });
+
+  it('returns stored details without asking the source', async () => {
+    repository.findDetails.mockResolvedValue({ type: 'MOVIE', details });
+
+    expect(await service.getDetails('a')).toEqual(details);
+    expect(provider.getById).not.toHaveBeenCalled();
+  });
+
+  it('fetches and stores missing details', async () => {
+    repository.findDetails.mockResolvedValue({
+      type: 'MOVIE',
+      externalId: '550',
+      details: null,
+    });
+
+    expect(await service.getDetails('a')).toEqual(details);
+    expect(provider.getById).toHaveBeenCalledWith('550');
+    expect(repository.saveDetails).toHaveBeenCalledWith('a', details);
+  });
+
+  it('throws 404 for unknown media', async () => {
+    repository.findDetails.mockResolvedValue(null);
+
+    await expect(service.getDetails('a')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 });

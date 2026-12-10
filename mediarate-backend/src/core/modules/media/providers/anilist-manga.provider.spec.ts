@@ -44,6 +44,41 @@ describe('AnilistMangaProvider', () => {
         imageUrl: 'https://s4.anilist.co/cover.jpg',
         releaseDate: new Date(Date.UTC(1989, 7, 25)),
         externalRating: 9.2,
+        details: expect.any(Object) as unknown,
+      });
+    });
+
+    it('maps the details', async () => {
+      const r = await getOne({
+        ...manga(),
+        genres: ['Action'],
+        status: 'NOT_YET_RELEASED',
+        volumes: 41,
+        chapters: null,
+        countryOfOrigin: 'JP',
+        staff: {
+          edges: [
+            { role: 'Story & Art', node: { name: { full: 'Kentarou Miura' } } },
+            { role: 'Translator', node: { name: { full: 'Somebody' } } },
+          ],
+        },
+        characters: {
+          edges: [
+            { role: 'MAIN', node: { name: { full: 'Guts' }, image: null } },
+          ],
+        },
+      } as AnilistMedia);
+
+      expect(r.details).toMatchObject({
+        genres: ['Action'],
+        facts: [
+          { label: 'Story', value: 'Kentarou Miura' },
+          { label: 'Art', value: 'Kentarou Miura' },
+          { label: 'Status', value: 'Not yet released' },
+          { label: 'Volumes', value: '41' },
+          { label: 'Country', value: 'Japan' },
+        ],
+        people: [{ name: 'Guts', role: 'Main', imageUrl: null }],
       });
     });
 

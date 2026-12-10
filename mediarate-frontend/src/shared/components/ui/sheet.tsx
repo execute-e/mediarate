@@ -5,10 +5,22 @@ import { cn } from "cn"
 import { Dialog as SheetPrimitive } from "radix-ui"
 
 import { Button } from "@/src/shared/components/ui/button"
+import { useIsTouch } from "@/src/shared/hooks/use-is-touch"
 import { XIcon } from "lucide-react"
 
+const TouchSheetContext = React.createContext(false)
+
+// * a modal dialog puts `pointer-events: none` and scroll lock styles on <body>,
+// * which makes the browser restyle the whole page on every open and close.
+// * phones stutter on that, so there the sheet is non-modal with its own backdrop
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />
+  const isTouch = useIsTouch()
+
+  return (
+    <TouchSheetContext.Provider value={isTouch}>
+      <SheetPrimitive.Root data-slot="sheet" modal={!isTouch} {...props} />
+    </TouchSheetContext.Provider>
+  )
 }
 
 function SheetTrigger({
@@ -33,6 +45,24 @@ function SheetOverlay({
   className,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Overlay>) {
+  // * radix renders no overlay for a non-modal dialog. a tap on this one is a
+  // * tap outside the content, which closes the sheet; the page behind is kept
+  // * from scrolling by `data-scroll-lock` (see globals.css)
+  if (React.useContext(TouchSheetContext)) {
+    return (
+      <div
+        aria-hidden
+        data-slot="sheet-overlay"
+        data-scroll-lock
+        className={cn(
+          "fixed inset-0 z-50 touch-none bg-black/30 duration-100 animate-in fade-in-0",
+          className
+        )}
+        {...props}
+      />
+    )
+  }
+
   return (
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"

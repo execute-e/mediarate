@@ -64,7 +64,7 @@ export function MediaShelf({ type }: MediaShelfProps) {
       {data &&
         (data.items.length > 0 ? (
           // * one horizontally scrollable row, snapping card by card
-          <div className="-mx-1 flex snap-x gap-4 overflow-x-auto px-1 pt-2 pb-4">
+          <div className="-mx-1 flex snap-x gap-4 overflow-x-auto overflow-y-hidden px-1 pt-2 pb-4">
             {data.items.map((media, i) => (
               <div
                 key={media.id}

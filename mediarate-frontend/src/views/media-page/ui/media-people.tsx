@@ -3,7 +3,7 @@ import Image from "next/image";
 
 export function MediaPeople({ people }: { people: MediaPerson[] }) {
   return (
-    <ul className="-mx-1 flex snap-x gap-4 overflow-x-auto px-1 pb-3">
+    <ul className="-mx-1 flex snap-x gap-4 overflow-x-auto overflow-y-hidden px-1 pb-3">
       {people.map((person, i) => (
         <li
           key={`${person.name}-${i}`}

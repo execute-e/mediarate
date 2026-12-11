@@ -1,5 +1,5 @@
 import React, { Component, ReactNode } from "react";
-import { Button } from "../ui/button";
+import { ErrorScreen } from "../status-screen";
 
 interface Props {
   children: ReactNode;
@@ -46,17 +46,7 @@ export class ErrorBoundary extends Component<Props, State> {
       if (typeof fallback === "function") {
         return fallback(error, this.resetErrorBoundary);
       }
-      return (
-        fallback ?? (
-          <div className="mt-24 flex flex-col items-center justify-center py-12 text-center">
-            <h2 className="mb-2 жtext-xl font-semibold">Произошла ошибка</h2>
-            {process.env.NODE_ENV === "development" && (
-              <p className="mb-4">{error.message}</p>
-            )}
-            <Button onClick={this.resetErrorBoundary}>Попробовать снова</Button>
-          </div>
-        )
-      );
+      return fallback ?? <ErrorScreen onRetry={this.resetErrorBoundary} />;
     }
 
     return children;

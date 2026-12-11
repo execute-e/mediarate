@@ -1,14 +1,14 @@
-import { AdminReports } from "@/src/widgets/admin-reports";
+import { AdminHome } from "@/src/views/admin-page";
 import { Metadata } from "next";
 import { requireAdmin } from "./require-admin";
 
 export async function generateMetadata(): Promise<Metadata> {
   await requireAdmin();
-  return { title: "All reports" };
+  return { title: "Admin" };
 }
 
-export default async function AdminReportsRoutePage() {
+export default async function AdminRoutePage() {
   await requireAdmin();
 
-  return <AdminReports />;
+  return <AdminHome />;
 }

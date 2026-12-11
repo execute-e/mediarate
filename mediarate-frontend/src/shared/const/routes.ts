@@ -24,8 +24,9 @@ export const ROUTES = {
   list: (id: string) => `/lists/${id}`,
   docsRules: () => "/docs/rules",
   admin: () => "/admin",
-  adminSection: (section: string) => `/admin/${section}`,
+  adminReports: () => "/admin/reports",
+  adminSection: (section: string) => `/admin/reports/${section}`,
   adminTarget: (section: string, id: string) =>
-    `/admin/${section}/${encodeURIComponent(id)}`,
+    `/admin/reports/${section}/${encodeURIComponent(id)}`,
   adminAppeals: () => "/admin/appeals",
 };

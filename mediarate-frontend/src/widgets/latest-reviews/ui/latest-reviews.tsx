@@ -3,6 +3,8 @@
 import { ReviewWithMediaCard, useLatestReviews } from "@/src/entities/review";
 import { UserAvatar } from "@/src/entities/user";
 import { AdminDeleteReviewButton } from "@/src/features/moderate-review";
+import { ReactionButtons } from "@/src/features/react-to-content";
+import { ReportButton } from "@/src/features/report";
 import { Typography } from "@/src/shared/components/typography";
 import { Skeleton } from "@/src/shared/components/ui/skeleton";
 import { capitalize } from "@/src/shared/lib/utils/string-utils";
@@ -46,11 +48,25 @@ export function LatestReviews() {
                   review={review}
                   avatar={<UserAvatar userData={review.user} size="sm" />}
                   actions={
-                    <AdminDeleteReviewButton
-                      mediaId={review.media.id}
-                      reviewId={review.id}
-                      authorUsername={review.user.username}
-                    />
+                    <>
+                      {review.content && (
+                        <ReactionButtons
+                          target="review"
+                          item={review}
+                          ownerUsername={review.user.username}
+                        />
+                      )}
+                      <ReportButton
+                        targetType="REVIEW"
+                        targetId={review.id}
+                        ownerUsername={review.user.username}
+                      />
+                      <AdminDeleteReviewButton
+                        mediaId={review.media.id}
+                        reviewId={review.id}
+                        authorUsername={review.user.username}
+                      />
+                    </>
                   }
                   clampContent
                 />

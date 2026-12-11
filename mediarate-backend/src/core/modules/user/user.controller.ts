@@ -9,6 +9,7 @@ import {
   Patch,
   Req,
   UploadedFile,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -16,6 +17,7 @@ import { Request } from 'express';
 import { UserService } from './user.service';
 import { UserRole } from '@/generated/prisma/enums';
 import { Auth } from '@/shared/decorators/auth.decorator';
+import { OptionalAuthGuard } from '@/shared/guards/optional-auth.guard';
 import { UploadedFile as UploadedImageFile } from '../storage/types/storage.types';
 import { IMAGE_MIME_TYPE_REGEX, MAX_IMAGE_SIZE } from './const/user.const';
 import { ApiOkResponse } from '@nestjs/swagger';
@@ -61,13 +63,17 @@ export class UserController {
     return this.userService.updateProfile(req.user.userId, dto);
   }
 
+  @UseGuards(OptionalAuthGuard)
   @Get('profile/:username')
   @ApiOkResponse({
     type: UserPublicProfileResponseDto,
     description: 'Profile received',
   })
-  public async getUserProfile(@Param('username') username: string) {
-    return this.userService.getUserProfile(username);
+  public async getUserProfile(
+    @Req() req: Request,
+    @Param('username') username: string,
+  ) {
+    return this.userService.getUserProfile(username, req.user?.userId);
   }
 
   @Auth()

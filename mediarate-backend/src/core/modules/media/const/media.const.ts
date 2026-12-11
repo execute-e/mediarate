@@ -43,6 +43,8 @@ export const MEDIA_SORT_ORDER_BY = {
 // * title is added, so a minute of staleness is fine and the home page (three
 // * shelves plus the hero) stops hitting the database on every visit
 export const MEDIA_LIST_CACHE_TTL_SECONDS = 60;
+// * bumped by moderation: a hidden title must disappear right away
+export const MEDIA_CACHE_VERSION_KEY = 'media:cache-version';
 export const MEDIA_LIST_CACHE_PREFIX = 'media:list:v1:';
 
 // * the home page shows a few random posters out of the best rated titles

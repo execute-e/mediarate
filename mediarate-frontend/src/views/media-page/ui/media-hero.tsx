@@ -8,6 +8,7 @@ import {
   MediaExtras,
 } from "@/src/entities/media";
 import { AddToListButton } from "@/src/features/add-to-list";
+import { ReportButton } from "@/src/features/report";
 import { MediaStatusSelect } from "@/src/features/set-media-status";
 import { Typography } from "@/src/shared/components/typography";
 import { Button } from "@/src/shared/components/ui/button";
@@ -180,6 +181,12 @@ export function MediaHero({ media, extras }: MediaHeroProps) {
             <AddToListButton
               mediaId={media.id}
               className={LIGHT_CONTROL_CLASS}
+            />
+            <ReportButton
+              targetType="MEDIA"
+              targetId={media.id}
+              showLabel
+              className="h-9 text-white/80 hover:bg-white/15 hover:text-white dark:hover:bg-white/15"
             />
           </div>
         </div>

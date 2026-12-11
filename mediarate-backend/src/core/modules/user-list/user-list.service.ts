@@ -1,8 +1,10 @@
 import { Prisma } from '@/generated/prisma/client';
+import { ReactionKind, withReactionFields } from '@/shared/lib/reactions';
 import {
   isForeignKeyViolation,
   isRecordNotFound,
 } from '@/shared/utils/prisma-errors';
+import { VISIBLE_MEDIA } from '@/shared/lib/visibility';
 import {
   BadRequestException,
   Injectable,
@@ -11,7 +13,7 @@ import {
 import {
   LIST_ITEMS_MAX,
   LISTS_PER_USER_MAX,
-  USER_LIST_SELECT,
+  userListSelect,
 } from './const/user-list.const';
 import {
   GetListItemsQuery,
@@ -19,30 +21,89 @@ import {
 } from './dto/request/get-user-lists.dto';
 import { SaveUserListDto } from './dto/request/save-user-list.dto';
 import { UserListRepository } from './user-list.repository';
+import { ReportEventsService } from '../moderation/report-events/report-events.service';
 
 type UserListRecord = Prisma.UserListGetPayload<{
-  select: typeof USER_LIST_SELECT;
+  select: ReturnType<typeof userListSelect>;
 }>;
 
-function toResponse({ items, _count, ...list }: UserListRecord) {
+function toResponse({ items, ...list }: UserListRecord) {
   return {
-    ...list,
-    itemsCount: _count.items,
+    ...withReactionFields(list),
+    itemsCount: list._count.items,
     previewImages: items.flatMap(({ media }) => media.imageUrl ?? []),
   };
 }
 
 @Injectable()
 export class UserListService {
-  public constructor(private readonly repository: UserListRepository) {}
+  public constructor(
+    private readonly repository: UserListRepository,
+    private readonly reportEvents: ReportEventsService,
+  ) {}
 
   // * empty lists have nothing to show, so they stay out of the public feed
-  public getPublic(query: GetUserListsQuery) {
-    return this.getPage({ isPublic: true, items: { some: {} } }, query);
+  public getPublic(query: GetUserListsQuery, viewerId?: string) {
+    return this.getPage(
+      { isPublic: true, items: { some: { media: VISIBLE_MEDIA } } },
+      query,
+      viewerId,
+    );
   }
 
-  public getPublicByUser(username: string, query: GetUserListsQuery) {
-    return this.getPage({ isPublic: true, user: { username } }, query);
+  public getPublicByUser(
+    username: string,
+    query: GetUserListsQuery,
+    viewerId?: string,
+  ) {
+    return this.getPage(
+      { isPublic: true, user: { username } },
+      query,
+      viewerId,
+    );
+  }
+
+  public async getFavorites(userId: string, query: GetUserListsQuery) {
+    const { items, total } = await this.repository.getFavorites(
+      userId,
+      query.page,
+      query.limit,
+    );
+
+    return this.toPage(items, total, query);
+  }
+
+  public async addReaction(kind: ReactionKind, userId: string, listId: string) {
+    const list = await this.repository.findReactionTarget(listId);
+    // * someone else's private list is reported as missing
+    if (!list || (!list.isPublic && list.userId !== userId)) {
+      throw new NotFoundException('List not found');
+    }
+    if (list.userId === userId) {
+      throw new BadRequestException(`You can't ${kind} your own list`);
+    }
+
+    try {
+      await this.repository.addReaction(kind, {
+        userId,
+        listId,
+        authorId: list.userId,
+      });
+    } catch (e) {
+      // * deleted between the check and the insert
+      if (isForeignKeyViolation(e)) {
+        throw new NotFoundException('List not found');
+      }
+      throw e;
+    }
+  }
+
+  public async removeReaction(
+    kind: ReactionKind,
+    userId: string,
+    listId: string,
+  ) {
+    await this.repository.removeReaction(kind, userId, listId);
   }
 
   public async getMine(userId: string, mediaId?: string) {
@@ -108,12 +169,19 @@ export class UserListService {
   }
 
   public async delete(id: string, userId: string) {
-    const { count } = await this.repository.delete(id, userId);
+    const { count } = await this.reportEvents.whileDeleting(
+      { targetType: 'LIST', targetId: id },
+      () => this.repository.delete(id, userId),
+    );
     if (count === 0) throw new NotFoundException('List not found');
   }
 
   public async addItem(id: string, userId: string, mediaId: string) {
     const list = await this.getOwned(id, userId);
+
+    if (!(await this.repository.findVisibleMedia(mediaId))) {
+      throw new NotFoundException('Media not found');
+    }
 
     if (
       list._count.items >= LIST_ITEMS_MAX &&
@@ -150,10 +218,24 @@ export class UserListService {
 
   private async getPage(
     where: Prisma.UserListWhereInput,
+    query: GetUserListsQuery,
+    viewerId?: string,
+  ) {
+    const { items, total } = await this.repository.getPage(
+      where,
+      query.page,
+      query.limit,
+      viewerId,
+    );
+
+    return this.toPage(items, total, query);
+  }
+
+  private toPage(
+    items: UserListRecord[],
+    total: number,
     { page, limit }: GetUserListsQuery,
   ) {
-    const { items, total } = await this.repository.getPage(where, page, limit);
-
     return {
       items: items.map(toResponse),
       total,

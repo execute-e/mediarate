@@ -15,7 +15,7 @@ const query = (over: Partial<GetMediaListQuery> = {}): GetMediaListQuery => ({
 
 describe('MediaService.getList caching', () => {
   let repository: { getList: jest.Mock };
-  let cache: { getOrSet: jest.Mock };
+  let cache: { getOrSet: jest.Mock; getVersion: jest.Mock };
   let service: MediaService;
 
   beforeEach(() => {
@@ -25,6 +25,7 @@ describe('MediaService.getList caching', () => {
     // * runs the loader, like a cache miss would
     cache = {
       getOrSet: jest.fn((_k, _ttl, loader: () => unknown) => loader()),
+      getVersion: jest.fn().mockResolvedValue(0),
     };
     service = new MediaService(
       [],
@@ -73,6 +74,15 @@ describe('MediaService.getList caching', () => {
     const keys = cache.getOrSet.mock.calls.map((c: unknown[]) => c[0]);
     expect(keys[0]).toBe(keys[1]);
     expect(new Set(keys).size).toBe(5);
+  });
+
+  it('stops reading old entries once the version is bumped', async () => {
+    await service.getList(query({ type: 'MOVIE' }));
+    cache.getVersion.mockResolvedValue(1);
+    await service.getList(query({ type: 'MOVIE' }));
+
+    const keys = cache.getOrSet.mock.calls.map((c: unknown[]) => c[0]);
+    expect(keys[0]).not.toBe(keys[1]);
   });
 
   it('does not cache a typed search', async () => {

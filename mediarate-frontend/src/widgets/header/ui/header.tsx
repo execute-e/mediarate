@@ -12,6 +12,7 @@ import { ROUTES } from "@/src/shared/const/routes";
 import { SessionUser, useSession } from "@/src/entities/session";
 import { SearchByTitleInput } from "@/src/features/search-by-title";
 import { HeaderNav } from "./header-nav";
+import { NotificationBell } from "./notification-bell";
 
 interface HeaderProps {
   user: SessionUser | null | undefined;
@@ -58,6 +59,7 @@ export function Header({ user }: HeaderProps) {
             <Search />
           </Button>
           <ModeToggle />
+          {data && <NotificationBell userId={data.id} />}
           {data ? (
             <UserDropdown user={data} />
           ) : (

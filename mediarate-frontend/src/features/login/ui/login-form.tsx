@@ -9,15 +9,20 @@ import { Typography } from "@/src/shared/components/typography";
 import { Button } from "@/src/shared/components/ui/button";
 import { capitalize } from "@/src/shared/lib/utils/string-utils";
 import { ROUTES } from "@/src/shared/const/routes";
-import { useLogin } from "../hooks/useLogin";
+import { BannedLogin, useLogin } from "../hooks/useLogin";
 import { LoginFormValues, loginSchema } from "../model/login-schema";
 
 interface LoginFormProps {
   onUnverified: (username: string) => void;
+  onBanned: (login: BannedLogin) => void;
 }
 
-export function LoginForm({ onUnverified }: LoginFormProps) {
-  const { mutate: login, isPending, error } = useLogin(onUnverified);
+export function LoginForm({ onUnverified, onBanned }: LoginFormProps) {
+  const {
+    mutate: login,
+    isPending,
+    error,
+  } = useLogin({ onUnverified, onBanned });
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { username: "", password: "" },

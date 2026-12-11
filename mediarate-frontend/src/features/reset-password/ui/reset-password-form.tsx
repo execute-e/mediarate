@@ -5,6 +5,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { FieldGroup } from "@/src/shared/components/ui/field";
 import { FormTextField } from "@/src/shared/components/form/form-text-field";
+import { getBanInfo } from "@/src/shared/api/lib/ban";
+import { BannedMessage } from "@/src/shared/components/banned-message";
 import { Typography } from "@/src/shared/components/typography";
 import { Button } from "@/src/shared/components/ui/button";
 import { capitalize } from "@/src/shared/lib/utils/string-utils";
@@ -26,6 +28,19 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { password: "", confirmPassword: "" },
   });
+
+  const ban = getBanInfo(error);
+
+  if (ban) {
+    return (
+      <div className="flex flex-col gap-4">
+        <BannedMessage reason={ban.reason} />
+        <Button asChild>
+          <Link href={ROUTES.auth()}>Log in to appeal</Link>
+        </Button>
+      </div>
+    );
+  }
 
   if (!token) {
     return (

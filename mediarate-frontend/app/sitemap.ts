@@ -56,6 +56,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily",
       priority: 0.7,
     },
+    {
+      url: `${siteUrl}${ROUTES.docsRules()}`,
+      changeFrequency: "monthly",
+      priority: 0.3,
+    },
     ...types.map((type) => ({
       url: `${siteUrl}${ROUTES.discoverByType(MEDIA_TYPE_TO_SLUG[type])}`,
       changeFrequency: "daily" as const,

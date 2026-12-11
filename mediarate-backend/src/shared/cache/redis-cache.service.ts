@@ -57,6 +57,30 @@ export class RedisCacheService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  // * for filling the cache after a read: never overwrites a value that
+  // * somebody who knows better has set in the meantime
+  public async setIfAbsent(key: string, value: unknown, ttlSeconds: number) {
+    try {
+      await this.redis.set(key, JSON.stringify(value), 'EX', ttlSeconds, 'NX');
+    } catch (e) {
+      this.logger.warn(`Cache write failed: ${(e as Error).message}`);
+    }
+  }
+
+  // * a counter that goes into cache keys: bumping it drops everything cached
+  // * before, including what a slower request is about to write
+  public async getVersion(key: string) {
+    return (await this.get<number>(key)) ?? 0;
+  }
+
+  public async bumpVersion(key: string) {
+    try {
+      await this.redis.incr(key);
+    } catch (e) {
+      this.logger.warn(`Cache invalidation failed: ${(e as Error).message}`);
+    }
+  }
+
   // * a failed loader is never cached, the error goes to the caller
   public async getOrSet<T>(
     key: string,

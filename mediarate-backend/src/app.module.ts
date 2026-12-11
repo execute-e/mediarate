@@ -15,10 +15,17 @@ import { MediaModule } from './core/modules/media/media.module';
 import { ReviewModule } from './core/modules/review/review.module';
 import { MediaStatusModule } from './core/modules/media-status/media-status.module';
 import { UserListModule } from './core/modules/user-list/user-list.module';
+import { FollowModule } from './core/modules/follow/follow.module';
 import { HealthModule } from './core/modules/health/health.module';
 import { CacheModule } from './shared/cache/cache.module';
 import { BullModule } from '@nestjs/bullmq';
 import { redisConnectionFromUrl } from './shared/utils/redis-connection';
+import { BanModule } from './core/modules/ban/ban.module';
+import { RealtimeModule } from './core/modules/realtime/realtime.module';
+import { ReportEventsModule } from './core/modules/moderation/report-events/report-events.module';
+import { NotificationModule } from './core/modules/notification/notification.module';
+import { ModerationModule } from './core/modules/moderation/moderation.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -49,6 +56,9 @@ import { redisConnectionFromUrl } from './shared/utils/redis-connection';
         ),
       }),
     }),
+    BanModule,
+    RealtimeModule,
+    ReportEventsModule,
     UserModule,
     MyJwtModule,
     AuthModule,
@@ -57,6 +67,9 @@ import { redisConnectionFromUrl } from './shared/utils/redis-connection';
     ReviewModule,
     MediaStatusModule,
     UserListModule,
+    FollowModule,
+    NotificationModule,
+    ModerationModule,
     HealthModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

@@ -5,6 +5,8 @@ import { useSession } from "@/src/entities/session";
 import { UserAvatar } from "@/src/entities/user";
 import { UserListApi, UserListItemCard } from "@/src/entities/user-list";
 import { RemoveFromListButton } from "@/src/features/add-to-list";
+import { ReactionButtons } from "@/src/features/react-to-content";
+import { ReportButton } from "@/src/features/report";
 import { ListOwnerActions } from "@/src/features/save-user-list";
 import { Typography } from "@/src/shared/components/typography";
 import { Button } from "@/src/shared/components/ui/button";
@@ -63,6 +65,22 @@ export function ListPage({ id }: { id: string }) {
             {list.itemsCount} {list.itemsCount === 1 ? "title" : "titles"}
           </span>
         </div>
+
+        {list.isPublic && (
+          <div className="flex items-center gap-2">
+            <ReactionButtons
+              target="list"
+              item={list}
+              ownerUsername={list.user.username}
+            />
+            <ReportButton
+              targetType="LIST"
+              targetId={list.id}
+              ownerUsername={list.user.username}
+              showLabel
+            />
+          </div>
+        )}
 
         {list.description && (
           <Typography

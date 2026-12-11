@@ -31,6 +31,20 @@ export const ReviewApi = {
       getNextPageParam: (lastPage) =>
         lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
     }),
+  favoritesInfiniteQueryOptions: (userId: string) =>
+    infiniteQueryOptions({
+      queryKey: [ReviewApi.baseKey, "favorites", userId],
+      queryFn: ({ pageParam }) =>
+        nestApi.get<ReviewWithMediaList>(
+          BACKEND_ROUTES.favoriteReviews({
+            page: pageParam,
+            limit: REVIEWS_PAGE_SIZE,
+          }),
+        ),
+      initialPageParam: 1,
+      getNextPageParam: (lastPage) =>
+        lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
+    }),
   latestQueryOptions: (limit: number) =>
     queryOptions({
       queryKey: [ReviewApi.baseKey, "latest", limit],

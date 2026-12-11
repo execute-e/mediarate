@@ -388,6 +388,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reviews/favorites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReviewFeedController_getFavorites_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reviews/user/{username}": {
         parameters: {
             query?: never;
@@ -399,6 +415,38 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/{reviewId}/like": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ReviewFeedController_addLike_v1"];
+        post?: never;
+        delete: operations["ReviewFeedController_removeLike_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/{reviewId}/favorite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ReviewFeedController_addFavorite_v1"];
+        post?: never;
+        delete: operations["ReviewFeedController_removeFavorite_v1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -460,6 +508,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["UserListController_getMine_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lists/favorites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["UserListController_getFavorites_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -532,6 +596,358 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/lists/{id}/like": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["UserListController_addLike_v1"];
+        post?: never;
+        delete: operations["UserListController_removeLike_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lists/{id}/favorite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["UserListController_addFavorite_v1"];
+        post?: never;
+        delete: operations["UserListController_removeFavorite_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/user/profile/{username}/follow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["FollowController_follow_v1"];
+        post?: never;
+        delete: operations["FollowController_unfollow_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/user/profile/{username}/followers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FollowController_getFollowers_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/user/profile/{username}/following": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FollowController_getFollowing_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["NotificationController_getList_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["NotificationController_getUnreadCount_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["NotificationController_markAllRead_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["NotificationController_markRead_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReportController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/appeals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AppealController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/appeals/ban": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AppealController_createForBan_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminReportController_getReports_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/targets/{type}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminReportController_getReportedTargets_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/targets/{type}/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminReportController_getSummary_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/targets/{type}/{id}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminReportController_getTargetReports_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/targets/{type}/{id}/reject-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminReportController_rejectAll_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminReportController_accept_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminReportController_reject_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/appeals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminAppealController_getList_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/appeals/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminAppealController_approve_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/appeals/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminAppealController_reject_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -560,19 +976,27 @@ export interface components {
             displayName: string;
             /** Format: date-time */
             createdAt: string;
+            /** @description Reputation, may be negative */
+            rating: number;
             email: string;
             /** @enum {string} */
             role: "ADMIN" | "USER";
         };
         UpdateUserDto: Record<string, never>;
         UserPublicProfileResponseDto: {
-            id: string;
+            id: string | null;
             username: string;
+            displayName: string | null;
             avatarUrl: string | null;
             bannerUrl: string | null;
-            displayName: string;
             /** Format: date-time */
-            createdAt: string;
+            createdAt: string | null;
+            /** @description Reputation, may be negative */
+            rating: number;
+            followersCount: number;
+            followingCount: number;
+            isFollowedByMe: boolean;
+            isBanned: boolean;
         };
         AvatarResponseDto: {
             avatarUrl: string;
@@ -698,6 +1122,10 @@ export interface components {
             avatarUrl: string | null;
         };
         ReviewResponseDto: {
+            likeCount: number;
+            favoriteCount: number;
+            likedByMe: boolean;
+            favoritedByMe: boolean;
             id: string;
             rating: number;
             title: string | null;
@@ -718,6 +1146,8 @@ export interface components {
         };
         MyReviewResponseDto: {
             review: components["schemas"]["ReviewResponseDto"] | null;
+            /** @description Moderators have hidden your review: it can not be edited or recreated */
+            isBlocked: boolean;
         };
         UpsertReviewDto: {
             rating: number;
@@ -732,6 +1162,10 @@ export interface components {
             type: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL" | "BOOK";
         };
         ReviewWithMediaResponseDto: {
+            likeCount: number;
+            favoriteCount: number;
+            likedByMe: boolean;
+            favoritedByMe: boolean;
             id: string;
             rating: number;
             title: string | null;
@@ -799,6 +1233,10 @@ export interface components {
             avatarUrl: string | null;
         };
         UserListResponseDto: {
+            likeCount: number;
+            favoriteCount: number;
+            likedByMe: boolean;
+            favoritedByMe: boolean;
             id: string;
             name: string;
             description: string | null;
@@ -819,6 +1257,10 @@ export interface components {
             totalPages: number;
         };
         MyUserListResponseDto: {
+            likeCount: number;
+            favoriteCount: number;
+            likedByMe: boolean;
+            favoritedByMe: boolean;
             id: string;
             name: string;
             description: string | null;
@@ -859,6 +1301,193 @@ export interface components {
             name: string;
             description?: string;
             isPublic: boolean;
+        };
+        FollowUserDto: {
+            username: string;
+            displayName: string;
+            avatarUrl: string | null;
+        };
+        FollowUserListResponseDto: {
+            items: components["schemas"]["FollowUserDto"][];
+            total: number;
+            page: number;
+            limit: number;
+            totalPages: number;
+        };
+        NotificationDataDto: {
+            /** @enum {string} */
+            targetType: "MEDIA" | "REVIEW" | "LIST" | "USER";
+            targetTitle: string;
+            /** @enum {string} */
+            reason: "SPAM" | "ABUSE" | "HATE" | "NSFW" | "SPOILER" | "MISINFORMATION" | "IMPERSONATION" | "OTHER";
+            /** @description -50 when blocked, 50 when restored, 15 / -10 for your report, else 0 */
+            ratingDelta: number;
+            sanctionId: string | null;
+            /** @description False once an appeal has been sent */
+            canAppeal: boolean;
+        };
+        NotificationResponseDto: {
+            id: string;
+            /** @enum {string} */
+            type: "CONTENT_BLOCKED" | "APPEAL_APPROVED" | "APPEAL_REJECTED" | "REPORT_ACCEPTED" | "REPORT_REJECTED";
+            data: components["schemas"]["NotificationDataDto"];
+            /** @enum {string|null} */
+            appealStatus: "PENDING" | "APPROVED" | "REJECTED" | null;
+            /** Format: date-time */
+            readAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        NotificationListResponseDto: {
+            items: components["schemas"]["NotificationResponseDto"][];
+            total: number;
+            page: number;
+            limit: number;
+            totalPages: number;
+        };
+        UnreadCountResponseDto: {
+            count: number;
+        };
+        CreateReportDto: {
+            /** @enum {string} */
+            targetType: "MEDIA" | "REVIEW" | "LIST" | "USER";
+            /** @description Id of the media, review, list or user */
+            targetId: string;
+            /** @enum {string} */
+            reason: "SPAM" | "ABUSE" | "HATE" | "NSFW" | "SPOILER" | "MISINFORMATION" | "IMPERSONATION" | "OTHER";
+            comment?: string;
+        };
+        CreatedResponseDto: {
+            id: string;
+        };
+        CreateAppealDto: {
+            text: string;
+            sanctionId: string;
+        };
+        CreateBanAppealDto: {
+            text: string;
+            username: string;
+            password: string;
+        };
+        ModerationUserDto: {
+            id: string;
+            username: string;
+            displayName: string;
+            avatarUrl: string | null;
+        };
+        AdminReportDto: {
+            id: string;
+            /** @enum {string} */
+            targetType: "MEDIA" | "REVIEW" | "LIST" | "USER";
+            targetId: string;
+            targetTitle: string | null;
+            /** @enum {string} */
+            reason: "SPAM" | "ABUSE" | "HATE" | "NSFW" | "SPOILER" | "MISINFORMATION" | "IMPERSONATION" | "OTHER";
+            comment: string | null;
+            /** @enum {string} */
+            status: "PENDING" | "ACCEPTED" | "REJECTED";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            resolvedAt: string | null;
+            reporter: components["schemas"]["ModerationUserDto"];
+        };
+        AdminReportListResponseDto: {
+            items: components["schemas"]["AdminReportDto"][];
+            total: number;
+            page: number;
+            limit: number;
+            totalPages: number;
+        };
+        ReportCountsDto: {
+            total: number;
+            lastHour: number;
+            lastDay: number;
+        };
+        ReportedTargetDto: {
+            targetId: string;
+            title: string;
+            imageUrl: string | null;
+            /** @description Media type, title of the reviewed media, "N titles" or @username */
+            subtitle: string;
+            /** @description Username */
+            author: string | null;
+            counts: components["schemas"]["ReportCountsDto"];
+            /** Format: date-time */
+            latestReportAt: string;
+        };
+        ReportedTargetListResponseDto: {
+            items: components["schemas"]["ReportedTargetDto"][];
+            total: number;
+            page: number;
+            limit: number;
+            totalPages: number;
+        };
+        ReportTargetSummaryDto: {
+            /** @enum {string} */
+            targetType: "MEDIA" | "REVIEW" | "LIST" | "USER";
+            targetId: string;
+            title: string;
+            subtitle: string;
+            imageUrl: string | null;
+            /** @description Media description, review text or list description */
+            description: string | null;
+            author: components["schemas"]["ModerationUserDto"] | null;
+            /** @description Not visible to the public (hidden or banned) */
+            isHidden: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            counts: components["schemas"]["ReportCountsDto"];
+            mediaId: string | null;
+            /** @enum {string|null} */
+            mediaType: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL" | "BOOK" | null;
+            /** @description REVIEW: the score. USER: reputation */
+            rating: number | null;
+            /** @description LIST only */
+            itemsCount: number | null;
+            /** @description USER only */
+            reviewsCount: number | null;
+            /** @description USER only */
+            listsCount: number | null;
+            /** @description USER only */
+            followersCount: number | null;
+        };
+        AdminTargetReportsResponseDto: {
+            items: components["schemas"]["AdminReportDto"][];
+            nextCursor: string | null;
+        };
+        SanctionDto: {
+            id: string;
+            /** @enum {string} */
+            targetType: "MEDIA" | "REVIEW" | "LIST" | "USER";
+            targetId: string;
+            targetTitle: string;
+            /** @enum {string} */
+            reason: "SPAM" | "ABUSE" | "HATE" | "NSFW" | "SPOILER" | "MISINFORMATION" | "IMPERSONATION" | "OTHER";
+            ratingPenalty: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            revokedAt: string | null;
+        };
+        AdminAppealDto: {
+            id: string;
+            text: string;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            resolvedAt: string | null;
+            user: components["schemas"]["ModerationUserDto"];
+            sanction: components["schemas"]["SanctionDto"];
+        };
+        AdminAppealListResponseDto: {
+            items: components["schemas"]["AdminAppealDto"][];
+            total: number;
+            page: number;
+            limit: number;
+            totalPages: number;
         };
     };
     responses: never;
@@ -1459,6 +2088,28 @@ export interface operations {
             };
         };
     };
+    ReviewFeedController_getFavorites_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewWithMediaListResponseDto"];
+                };
+            };
+        };
+    };
     ReviewFeedController_getListByUser_v1: {
         parameters: {
             query?: {
@@ -1480,6 +2131,82 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ReviewWithMediaListResponseDto"];
                 };
+            };
+        };
+    };
+    ReviewFeedController_addLike_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReviewFeedController_removeLike_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReviewFeedController_addFavorite_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReviewFeedController_removeFavorite_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -1639,6 +2366,28 @@ export interface operations {
             };
         };
     };
+    UserListController_getFavorites_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserListListResponseDto"];
+                };
+            };
+        };
+    };
     UserListController_getPublicByUser_v1: {
         parameters: {
             query?: {
@@ -1779,6 +2528,536 @@ export interface operations {
             path: {
                 id: string;
                 mediaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UserListController_addLike_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UserListController_removeLike_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UserListController_addFavorite_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UserListController_removeFavorite_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FollowController_follow_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FollowController_unfollow_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FollowController_getFollowers_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowUserListResponseDto"];
+                };
+            };
+        };
+    };
+    FollowController_getFollowing_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowUserListResponseDto"];
+                };
+            };
+        };
+    };
+    NotificationController_getList_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationListResponseDto"];
+                };
+            };
+        };
+    };
+    NotificationController_getUnreadCount_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnreadCountResponseDto"];
+                };
+            };
+        };
+    };
+    NotificationController_markAllRead_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    NotificationController_markRead_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReportController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReportDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedResponseDto"];
+                };
+            };
+        };
+    };
+    AppealController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAppealDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedResponseDto"];
+                };
+            };
+        };
+    };
+    AppealController_createForBan_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBanAppealDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedResponseDto"];
+                };
+            };
+        };
+    };
+    AdminReportController_getReports_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                targetType?: "MEDIA" | "REVIEW" | "LIST" | "USER";
+                status?: "PENDING" | "ACCEPTED" | "REJECTED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminReportListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminReportController_getReportedTargets_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                sort?: "day" | "hour" | "total" | "newest";
+                /** @description Part of a title or a username */
+                search?: string;
+                reason?: "SPAM" | "ABUSE" | "HATE" | "NSFW" | "SPOILER" | "MISINFORMATION" | "IMPERSONATION" | "OTHER";
+                /** @description Only for MEDIA */
+                mediaType?: "MOVIE" | "TV" | "MANGA" | "LIGHT_NOVEL" | "BOOK";
+            };
+            header?: never;
+            path: {
+                type: "MEDIA" | "REVIEW" | "LIST" | "USER";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportedTargetListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminReportController_getSummary_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                type: "MEDIA" | "REVIEW" | "LIST" | "USER";
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportTargetSummaryDto"];
+                };
+            };
+        };
+    };
+    AdminReportController_getTargetReports_v1: {
+        parameters: {
+            query?: {
+                /** @description nextCursor of the previous page */
+                cursor?: string;
+                limit?: number;
+                status?: "PENDING" | "ACCEPTED" | "REJECTED";
+            };
+            header?: never;
+            path: {
+                type: "MEDIA" | "REVIEW" | "LIST" | "USER";
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTargetReportsResponseDto"];
+                };
+            };
+        };
+    };
+    AdminReportController_rejectAll_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                type: "MEDIA" | "REVIEW" | "LIST" | "USER";
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminReportController_accept_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminReportController_reject_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminAppealController_getList_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                status?: "PENDING" | "APPROVED" | "REJECTED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAppealListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminAppealController_approve_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminAppealController_reject_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
             };
             cookie?: never;
         };

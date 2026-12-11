@@ -18,6 +18,8 @@ import { User } from '@/generated/prisma/client';
 import { AuthRepository } from '../auth.repository';
 import { EmailVerificationService } from './email-verification.service';
 import { PasswordResetService } from './password-reset.service';
+import { BanService } from '../../ban/ban.service';
+import { bannedSessionException } from '@/shared/exceptions/moderation.exceptions';
 
 // * compared against when the username is unknown, so that answer takes as long
 // * as a wrong password and doesn't tell which usernames exist
@@ -36,10 +38,14 @@ export class AuthService {
     private readonly authRepository: AuthRepository,
     private readonly emailVerificationService: EmailVerificationService,
     private readonly passwordResetService: PasswordResetService,
+    private readonly banService: BanService,
   ) {}
 
   // # method that creates session and extracting password from user object (used in register() and login())
   private async createSession(user: User) {
+    // * here, so that no way in is missed: login, email link, password reset
+    if (user.bannedAt) throw await this.banService.loginException(user);
+
     const tokenPayload: UserAuthPayload = {
       userId: user.id,
       role: user.role,
@@ -48,8 +54,9 @@ export class AuthService {
     const { refreshToken, accessToken } =
       await this.refreshTokenService.createPair(tokenPayload);
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { password, ...userWithoutPassword } = user;
+    /* eslint-disable @typescript-eslint/no-unused-vars */
+    const { password, bannedAt, banReason, ...userWithoutPassword } = user;
+    /* eslint-enable @typescript-eslint/no-unused-vars */
 
     return {
       user: this.userService.withImageUrls(userWithoutPassword),
@@ -166,6 +173,7 @@ export class AuthService {
     if (!user) {
       throw new UnauthorizedException('User no longer exists');
     }
+    if (user.bannedAt) throw bannedSessionException();
 
     const { refreshToken: newRefreshToken, accessToken: newAccessToken } =
       await this.refreshTokenService.rotate(refreshToken, {

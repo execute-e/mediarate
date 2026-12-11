@@ -39,6 +39,20 @@ export const UserListApi = {
       getNextPageParam: (lastPage) =>
         lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
     }),
+  favoritesInfiniteQueryOptions: (userId: string) =>
+    infiniteQueryOptions({
+      queryKey: [UserListApi.baseKey, "favorites", userId],
+      queryFn: ({ pageParam }) =>
+        nestApi.get<UserListPage>(
+          BACKEND_ROUTES.favoriteLists({
+            page: pageParam,
+            limit: LISTS_PAGE_SIZE,
+          }),
+        ),
+      initialPageParam: 1,
+      getNextPageParam: (lastPage) =>
+        lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
+    }),
   byIdQueryOptions: (id: string) =>
     queryOptions({
       queryKey: [UserListApi.baseKey, "detail", id],

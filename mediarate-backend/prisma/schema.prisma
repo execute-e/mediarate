@@ -13,26 +13,49 @@ datasource db {
 }
 
 model User {
-  id            String         @id @default(uuid())
-  email         String         @unique
-  username      String         @unique
-  displayName   String
-  password      String
-  role          UserRole @default(USER)
-  refreshTokens RefreshToken[]
-  reviews       Review[]
-  mediaStatuses MediaStatus[]
-  lists         UserList[]
-  avatarUrl     String?
-  bannerUrl     String?
+  id             String         @id @default(uuid())
+  email          String         @unique
+  username       String         @unique
+  displayName    String
+  password       String
+  role           UserRole       @default(USER)
+  refreshTokens  RefreshToken[]
+  reviews        Review[]
+  mediaStatuses  MediaStatus[]
+  lists          UserList[]
+  avatarUrl      String?
+  bannerUrl      String?
   suggestedMedia Media[]
-  tokens        UserToken[]
+  tokens         UserToken[]
+
+  // * reputation, may go negative. likes, favorites and follows change it through
+  // * database triggers, so cascade deletes take the points back too
+  rating Int @default(0)
+
+  // * a banned account can't log in, and everything it wrote is hidden.
+  // * permanent until an appeal is approved
+  bannedAt  DateTime?
+  banReason String?
+
+  reports       Report[]
+  sanctions     Sanction[]
+  appeals       Appeal[]
+  notifications Notification[]
+
+  reviewLikes     ReviewLike[]
+  reviewFavorites ReviewFavorite[]
+  listLikes       ListLike[]
+  listFavorites   ListFavorite[]
+  following       Follow[]         @relation("follower")
+  followers       Follow[]         @relation("following")
 
   // * null until the link from the email is opened, login is refused before that
   emailVerifiedAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([rating])
 }
 
 enum UserTokenPurpose {
@@ -72,7 +95,7 @@ enum UserRole {
 }
 
 model Review {
-  id      String @id @default(cuid())
+  id      String  @id @default(cuid())
   title   String?
   content String?
   rating  Int
@@ -82,6 +105,15 @@ model Review {
 
   mediaId String
   media   Media  @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  // * set when a report is accepted. hidden, never deleted: an appeal brings it back
+  hiddenAt     DateTime?
+  // * copy of "the author is banned", kept by database triggers. the rating
+  // * triggers need it when the user row is already gone (cascade delete)
+  authorBanned Boolean   @default(false)
+
+  likes     ReviewLike[]
+  favorites ReviewFavorite[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -126,10 +158,15 @@ model UserList {
   description String?
   isPublic    Boolean @default(false)
 
+  // * set when a report is accepted
+  hiddenAt DateTime?
+
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  items UserListItem[]
+  items     UserListItem[]
+  likes     ListLike[]
+  favorites ListFavorite[]
 
   createdAt DateTime @default(now())
   // * also bumped when media is added or removed
@@ -155,8 +192,93 @@ model UserListItem {
   @@index([mediaId])
 }
 
+model ReviewLike {
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  reviewId String
+  review   Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  // * who gets the rating. copied here because on a cascade delete
+  // * the review is already gone when the trigger runs
+  authorId String
+
+  createdAt DateTime @default(now())
+
+  @@id([userId, reviewId])
+  @@index([reviewId])
+  @@index([userId, createdAt])
+}
+
+model ReviewFavorite {
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  reviewId String
+  review   Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  // * who gets the rating. copied here because on a cascade delete
+  // * the review is already gone when the trigger runs
+  authorId String
+
+  createdAt DateTime @default(now())
+
+  @@id([userId, reviewId])
+  @@index([reviewId])
+  @@index([userId, createdAt])
+}
+
+model ListLike {
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  listId String
+  list   UserList @relation(fields: [listId], references: [id], onDelete: Cascade)
+
+  // * who gets the rating. copied here because on a cascade delete
+  // * the list is already gone when the trigger runs
+  authorId String
+
+  createdAt DateTime @default(now())
+
+  @@id([userId, listId])
+  @@index([listId])
+  @@index([userId, createdAt])
+}
+
+model ListFavorite {
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  listId String
+  list   UserList @relation(fields: [listId], references: [id], onDelete: Cascade)
+
+  // * who gets the rating. copied here because on a cascade delete
+  // * the list is already gone when the trigger runs
+  authorId String
+
+  createdAt DateTime @default(now())
+
+  @@id([userId, listId])
+  @@index([listId])
+  @@index([userId, createdAt])
+}
+
+model Follow {
+  followerId  String
+  follower    User   @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  followingId String
+  following   User   @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@id([followerId, followingId])
+  @@index([followerId, createdAt])
+  @@index([followingId, createdAt])
+}
+
 model Media {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   title       String
   description String?
   imageUrl    String?
@@ -164,23 +286,26 @@ model Media {
 
   type MediaType
 
-  platform   MediaPlatform
-  externalId String
-  externalRating   Float?
+  platform       MediaPlatform
+  externalId     String
+  externalRating Float?
   // * genres, cast, trailer and the like (MediaDetailsDto). only the media page
   // * reads it. null until fetched: media added earlier gets it on the first view
-  details    Json?
+  details        Json?
 
-  reviews Review[]
-  statuses MediaStatus[]
-  listItems UserListItem[]
-  ratingSum Int @default(0)
-  ratingCount Int @default(0)
+  // * set when a report is accepted. the title can't be suggested again
+  hiddenAt DateTime?
+
+  reviews       Review[]
+  statuses      MediaStatus[]
+  listItems     UserListItem[]
+  ratingSum     Int            @default(0)
+  ratingCount   Int            @default(0)
   averageRating Float?
   rankScore     Float?
 
   suggestedById String?
-  suggestedBy User? @relation(fields: [suggestedById], references: [id], onDelete: SetNull)
+  suggestedBy   User?   @relation(fields: [suggestedById], references: [id], onDelete: SetNull)
 
   // * when the TMDB data was last fetched. TMDB's terms allow keeping it for up to 6 months
   syncedAt  DateTime @default(now())
@@ -207,4 +332,133 @@ enum MediaPlatform {
   TMDB
   ANILIST
   OPEN_LIBRARY
+}
+
+enum ReportTargetType {
+  MEDIA
+  REVIEW
+  LIST
+  USER
+}
+
+enum ReportReason {
+  SPAM
+  ABUSE
+  HATE
+  NSFW
+  SPOILER
+  MISINFORMATION
+  IMPERSONATION
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+// * resolved reports are deleted 24 hours later. pending ones of a deleted
+// * target are removed by database triggers
+model Report {
+  id String @id @default(cuid())
+
+  targetType ReportTargetType
+  // * no foreign key: it points to one of four tables
+  targetId   String
+
+  reporterId String
+  reporter   User   @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  reason  ReportReason
+  comment String?
+  status  ReportStatus @default(PENDING)
+
+  resolvedAt   DateTime?
+  resolvedById String?
+  createdAt    DateTime  @default(now())
+
+  @@unique([reporterId, targetType, targetId])
+  @@index([targetType, targetId, status])
+  @@index([status, targetType])
+  @@index([createdAt])
+  @@index([resolvedAt])
+}
+
+// * the record of an accepted report: what was blocked and what it cost
+model Sanction {
+  id String @id @default(cuid())
+
+  // * null when nobody is penalized (a title that no user suggested)
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  targetType    ReportTargetType
+  targetId      String
+  // * a copy, so it still reads well if the target changes or goes away
+  targetTitle   String
+  reason        ReportReason
+  ratingPenalty Int
+
+  createdById String
+  createdAt   DateTime  @default(now())
+  // * set when an appeal is approved
+  revokedAt   DateTime?
+
+  appeal Appeal?
+
+  @@index([targetType, targetId])
+  @@index([userId])
+}
+
+enum AppealStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Appeal {
+  id String @id @default(cuid())
+
+  // * one appeal per sanction
+  sanctionId String   @unique
+  sanction   Sanction @relation(fields: [sanctionId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  text   String
+  status AppealStatus @default(PENDING)
+
+  createdAt    DateTime  @default(now())
+  resolvedAt   DateTime?
+  resolvedById String?
+
+  @@index([status, createdAt])
+  @@index([userId])
+}
+
+enum NotificationType {
+  CONTENT_BLOCKED
+  APPEAL_APPROVED
+  APPEAL_REJECTED
+  REPORT_ACCEPTED
+  REPORT_REJECTED
+}
+
+model Notification {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type NotificationType
+  // * NotificationDataDto
+  data Json
+
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
 }

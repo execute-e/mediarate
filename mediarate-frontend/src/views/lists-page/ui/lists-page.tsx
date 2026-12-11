@@ -5,6 +5,7 @@ import {
   UserListGrid,
   UserListGridSkeleton,
 } from "@/src/entities/user-list";
+import { ReactionButtons } from "@/src/features/react-to-content";
 import { CreateListButton } from "@/src/features/save-user-list";
 import { Pagination } from "@/src/shared/components/pagination";
 import { Typography } from "@/src/shared/components/typography";
@@ -44,6 +45,15 @@ export function ListsPage({ page }: { page: number }) {
         (data.items.length > 0 ? (
           <UserListGrid
             lists={data.items}
+            renderActions={(list) =>
+              list.isPublic && (
+                <ReactionButtons
+                  target="list"
+                  item={list}
+                  ownerUsername={list.user.username}
+                />
+              )
+            }
             className={cn(
               "transition-opacity",
               isPlaceholderData && "opacity-50 delay-150",

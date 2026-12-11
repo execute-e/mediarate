@@ -33,6 +33,10 @@ export class MediaStatusService {
     mediaId: string,
     status: MediaStatusType,
   ) {
+    if (!(await this.repository.findVisibleMedia(mediaId))) {
+      throw new NotFoundException('Media not found');
+    }
+
     try {
       return await this.repository.upsert(userId, mediaId, status);
     } catch (e) {

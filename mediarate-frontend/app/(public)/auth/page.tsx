@@ -7,6 +7,10 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default function AuthRoutePage() {
-  return <AuthPage />;
+export default async function AuthRoutePage({
+  searchParams,
+}: PageProps<"/auth">) {
+  const { blocked } = await searchParams;
+
+  return <AuthPage wasBlocked={blocked !== undefined} />;
 }

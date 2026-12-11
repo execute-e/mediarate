@@ -10,7 +10,10 @@ let socket: Socket | null = null;
 export function getSocket() {
   if (socket) return socket;
 
-  const instance = io(new URL(NEST_PUBLIC_API_URL).origin, {
+  // * the API URL is relative in production (/api/v1/), so it needs a base
+  const { origin } = new URL(NEST_PUBLIC_API_URL, window.location.origin);
+
+  const instance = io(origin, {
     path: "/api/v1/socket.io",
     autoConnect: false,
     // * a function, so every reconnect sends the current token

@@ -9,54 +9,90 @@ import { Separator } from "@/src/shared/components/ui/separator";
 import { isNavItemActive } from "@/src/shared/const/navigation";
 import { ROUTES } from "@/src/shared/const/routes";
 import { cn } from "cn";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const GROUPS = [
-  [{ label: "All reports", href: ROUTES.admin() }],
-  (Object.keys(ADMIN_SECTIONS) as AdminSection[]).map((section) => ({
+const REPORT_SECTIONS = (Object.keys(ADMIN_SECTIONS) as AdminSection[]).map(
+  (section) => ({
     label: SECTION_TITLES[section],
     href: ROUTES.adminSection(section),
-  })),
-  [{ label: "Appeals", href: ROUTES.adminAppeals() }],
-];
+  }),
+);
+
+function NavLink({
+  href,
+  isActive,
+  children,
+}: {
+  href: string;
+  isActive: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      aria-current={isActive ? "page" : undefined}
+      className={cn(
+        "block rounded-lg px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted",
+        isActive && "bg-primary text-primary-foreground hover:bg-primary",
+      )}
+    >
+      {children}
+    </Link>
+  );
+}
 
 // * a column on wide screens, a wrapping row on phones
 export function AdminNav() {
   const pathname = usePathname();
+  const isInReports = isNavItemActive(pathname, ROUTES.adminReports());
 
   return (
     <nav aria-label="Moderation" className="flex flex-col gap-2">
-      {GROUPS.map((group, i) => (
-        <div key={group[0].href} className="flex flex-col gap-2">
-          {i > 0 && <Separator />}
-          <ul className="flex flex-wrap gap-1 md:flex-col">
-            {group.map(({ label, href }) => {
-              // * every admin page starts with /admin, so that one must match exactly
-              const isActive =
-                href === ROUTES.admin()
-                  ? pathname === href
-                  : isNavItemActive(pathname, href);
+      <Link
+        href={ROUTES.admin()}
+        className="flex w-fit items-center gap-1.5 px-3 text-sm text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeft className="size-4" />
+        Admin
+      </Link>
 
-              return (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    aria-current={isActive ? "page" : undefined}
-                    className={cn(
-                      "block rounded-lg px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted",
-                      isActive &&
-                        "bg-primary text-primary-foreground hover:bg-primary",
-                    )}
-                  >
-                    {label}
-                  </Link>
-                </li>
-              );
-            })}
+      <Separator />
+
+      <ul className="flex flex-wrap gap-1 md:flex-col">
+        <li>
+          <NavLink
+            href={ROUTES.adminReports()}
+            isActive={pathname === ROUTES.adminReports()}
+          >
+            Reports
+          </NavLink>
+        </li>
+        <li>
+          <NavLink
+            href={ROUTES.adminAppeals()}
+            isActive={isNavItemActive(pathname, ROUTES.adminAppeals())}
+          >
+            Appeals
+          </NavLink>
+        </li>
+      </ul>
+
+      {isInReports && (
+        <>
+          <Separator />
+          <ul className="flex flex-wrap gap-1 md:flex-col">
+            {REPORT_SECTIONS.map(({ label, href }) => (
+              <li key={href}>
+                <NavLink href={href} isActive={isNavItemActive(pathname, href)}>
+                  {label}
+                </NavLink>
+              </li>
+            ))}
           </ul>
-        </div>
-      ))}
+        </>
+      )}
     </nav>
   );
 }

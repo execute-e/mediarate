@@ -11,7 +11,7 @@ export const ADMIN_PAGE_SIZE = 20;
 // * lastHour and lastDay shrink as time passes, and no event announces that
 export const ADMIN_REFETCH_INTERVAL = 30 * 1000;
 
-// * the url segment of each target type: /admin/profiles
+// * the url segment of each target type: /admin/reports/profiles
 export const ADMIN_SECTIONS = {
   media: "MEDIA",
   reviews: "REVIEW",

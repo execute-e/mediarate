@@ -6,11 +6,11 @@ import {
 import { AdminTargets } from "@/src/widgets/admin-targets";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { requireAdmin } from "../require-admin";
+import { requireAdmin } from "../../require-admin";
 
 export async function generateMetadata({
   params,
-}: PageProps<"/admin/[section]">): Promise<Metadata> {
+}: PageProps<"/admin/reports/[section]">): Promise<Metadata> {
   await requireAdmin();
   const { section } = await params;
   if (!isAdminSection(section)) notFound();
@@ -20,7 +20,7 @@ export async function generateMetadata({
 
 export default async function AdminTargetsRoutePage({
   params,
-}: PageProps<"/admin/[section]">) {
+}: PageProps<"/admin/reports/[section]">) {
   await requireAdmin();
   const { section } = await params;
   if (!isAdminSection(section)) notFound();

@@ -3,7 +3,7 @@ import { isAdminSection } from "@/src/entities/admin/const/admin-const";
 import { AdminTargetDetail } from "@/src/widgets/admin-target-detail";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { requireAdmin } from "../../require-admin";
+import { requireAdmin } from "../../../require-admin";
 
 export async function generateMetadata(): Promise<Metadata> {
   await requireAdmin();
@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AdminTargetRoutePage({
   params,
-}: PageProps<"/admin/[section]/[id]">) {
+}: PageProps<"/admin/reports/[section]/[id]">) {
   await requireAdmin();
   const { section, id } = await params;
   if (!isAdminSection(section)) notFound();

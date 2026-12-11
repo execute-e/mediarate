@@ -9,6 +9,8 @@ export const ROUTES = {
   apiRefresh: () => "/auth/refresh",
 
   auth: () => "/auth",
+  // * where a user who got banned while logged in lands
+  authBlocked: () => "/auth?blocked=1",
   // * the link from the confirmation email, see the backend's EmailVerificationService
   verifyEmail: () => "/auth/verify",
   forgotPassword: () => "/auth/forgot-password",
@@ -20,4 +22,10 @@ export const ROUTES = {
   media: (id: string) => `/media/${id}`,
   lists: () => "/lists",
   list: (id: string) => `/lists/${id}`,
+  docsRules: () => "/docs/rules",
+  admin: () => "/admin",
+  adminSection: (section: string) => `/admin/${section}`,
+  adminTarget: (section: string, id: string) =>
+    `/admin/${section}/${encodeURIComponent(id)}`,
+  adminAppeals: () => "/admin/appeals",
 };

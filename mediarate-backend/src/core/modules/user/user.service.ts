@@ -10,6 +10,7 @@ import {
   USER_PUBLIC_PROFILE_SELECT,
 } from './const/user.const';
 import { UpdateUserDto } from './dto/request/update-user.dto';
+import { ACTIVE_USER } from '@/shared/lib/visibility';
 
 @Injectable()
 export class UserService {
@@ -81,18 +82,57 @@ export class UserService {
     return this.userRepository.delete(id);
   }
 
-  public async getUserProfile(username: string) {
+  public async getUserProfile(username: string, viewerId?: string) {
     // * an unconfirmed signup has no public profile yet
     const user = await this.userRepository.findOneWithSelect(
       { username, emailVerifiedAt: { not: null } },
-      USER_PUBLIC_PROFILE_SELECT,
+      {
+        ...USER_PUBLIC_PROFILE_SELECT,
+        bannedAt: true,
+        _count: {
+          select: {
+            followers: { where: { follower: ACTIVE_USER } },
+            following: { where: { following: ACTIVE_USER } },
+          },
+        },
+        // * empty unless the viewer follows this user
+        followers: {
+          where: { followerId: viewerId ?? '' },
+          select: { followerId: true },
+        },
+      },
     );
 
     if (!user) {
       throw new NotFoundException('User with this username does not exist');
     }
 
-    return this.withImageUrls(user);
+    const { _count, followers, bannedAt, ...profile } = user;
+
+    // * nothing about a banned account is shown, only that it is blocked
+    if (bannedAt) {
+      return {
+        id: null,
+        username: profile.username,
+        displayName: null,
+        avatarUrl: null,
+        bannerUrl: null,
+        createdAt: null,
+        rating: 0,
+        followersCount: 0,
+        followingCount: 0,
+        isFollowedByMe: false,
+        isBanned: true,
+      };
+    }
+
+    return {
+      ...this.withImageUrls(profile),
+      followersCount: _count.followers,
+      followingCount: _count.following,
+      isFollowedByMe: followers.length > 0,
+      isBanned: false,
+    };
   }
 
   public async getUserProfileById(userId: string) {

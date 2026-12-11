@@ -40,3 +40,17 @@ export const REVIEW_WRITE_THROTTLE = {
 export const LIST_WRITE_THROTTLE = {
   default: { ttl: minutes(1), limit: 30 },
 };
+
+export const REPORT_THROTTLE = {
+  default: { ttl: minutes(10), limit: 20 },
+};
+
+export const APPEAL_THROTTLE = { default: { ttl: hours(1), limit: 10 } };
+
+// * public and checks a password
+export const BAN_APPEAL_THROTTLE = { default: { ttl: hours(1), limit: 5 } };
+
+// * likes, favorites and follows
+export const SOCIAL_WRITE_THROTTLE = {
+  default: { ttl: minutes(1), limit: 60 },
+};

@@ -5,6 +5,8 @@ import {
   useSessionActions,
   verifyEmail,
 } from "@/src/entities/session";
+import { getBanInfo } from "@/src/shared/api/lib/ban";
+import { BannedMessage } from "@/src/shared/components/banned-message";
 import { Typography } from "@/src/shared/components/typography";
 import { Button } from "@/src/shared/components/ui/button";
 import { ROUTES } from "@/src/shared/const/routes";
@@ -26,7 +28,7 @@ export function VerifyEmailStatus({ token }: VerifyEmailStatusProps) {
   const router = useRouter();
   const started = useRef(false);
 
-  const { mutate, isError } = useMutation({
+  const { mutate, isError, error } = useMutation({
     mutationFn: verifyEmail,
     onSuccess: (user) => {
       setSession(user);
@@ -41,6 +43,19 @@ export function VerifyEmailStatus({ token }: VerifyEmailStatusProps) {
     started.current = true;
     mutate(token);
   }, [token, mutate]);
+
+  const ban = getBanInfo(error);
+
+  if (ban) {
+    return (
+      <div className="flex flex-col gap-4">
+        <BannedMessage reason={ban.reason} />
+        <Button asChild>
+          <Link href={ROUTES.auth()}>Log in to appeal</Link>
+        </Button>
+      </div>
+    );
+  }
 
   // * the link opened a second time, e.g. from the email again after confirming
   if ((!token || isError) && session) {

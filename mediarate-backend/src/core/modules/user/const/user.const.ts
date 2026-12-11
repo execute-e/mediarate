@@ -11,6 +11,7 @@ export const USER_PUBLIC_PROFILE_SELECT = {
   avatarUrl: true,
   bannerUrl: true,
   createdAt: true,
+  rating: true,
 } as const satisfies Prisma.UserSelect;
 export const USER_PRIVATE_PROFILE_SELECT = {
   ...USER_PUBLIC_PROFILE_SELECT,

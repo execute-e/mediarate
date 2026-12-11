@@ -1,4 +1,5 @@
 import { MediaType } from '@/generated/prisma/enums';
+import { ReactionsResponseDto } from '@/shared/dto/reactions-response.dto';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class UserListOwnerDto {
@@ -7,7 +8,7 @@ export class UserListOwnerDto {
   @ApiProperty({ type: String, nullable: true }) avatarUrl: string | null;
 }
 
-export class UserListResponseDto {
+export class UserListResponseDto extends ReactionsResponseDto {
   @ApiProperty() id: string;
   @ApiProperty() name: string;
   @ApiProperty({ type: String, nullable: true }) description: string | null;

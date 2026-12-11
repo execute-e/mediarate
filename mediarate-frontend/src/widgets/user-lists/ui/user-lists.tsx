@@ -1,11 +1,13 @@
 "use client";
 
 import {
+  UserList,
   UserListApi,
   UserListGrid,
   UserListGridSkeleton,
   useMyLists,
 } from "@/src/entities/user-list";
+import { ReactionButtons } from "@/src/features/react-to-content";
 import { CreateListButton } from "@/src/features/save-user-list";
 import { Typography } from "@/src/shared/components/typography";
 import { Button } from "@/src/shared/components/ui/button";
@@ -33,7 +35,11 @@ function OwnLists() {
         {error && <ErrorText message={error.message} />}
         {lists &&
           (lists.length > 0 ? (
-            <UserListGrid lists={lists} showOwner={false} />
+            <UserListGrid
+              lists={lists}
+              showOwner={false}
+              renderActions={renderReactions}
+            />
           ) : (
             <Typography variant={"muted"}>No lists yet</Typography>
           ))}
@@ -59,7 +65,11 @@ function PublicLists({ username }: { username: string }) {
       {error && <ErrorText message={error.message} />}
       {lists &&
         (lists.length > 0 ? (
-          <UserListGrid lists={lists} showOwner={false} />
+          <UserListGrid
+              lists={lists}
+              showOwner={false}
+              renderActions={renderReactions}
+            />
         ) : (
           <Typography variant={"muted"}>No lists yet</Typography>
         ))}
@@ -74,6 +84,18 @@ function PublicLists({ username }: { username: string }) {
         </Button>
       )}
     </section>
+  );
+}
+
+function renderReactions(list: UserList) {
+  return (
+    list.isPublic && (
+      <ReactionButtons
+        target="list"
+        item={list}
+        ownerUsername={list.user.username}
+      />
+    )
   );
 }
 

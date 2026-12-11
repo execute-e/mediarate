@@ -14,6 +14,7 @@ import { isUniqueViolation } from '@/shared/utils/prisma-errors';
 import { GetMediaListQuery } from '../dto/request/get-media-list.dto';
 import { RedisCacheService } from '@/shared/cache/redis-cache.service';
 import {
+  MEDIA_CACHE_VERSION_KEY,
   MEDIA_LIST_CACHE_PREFIX,
   MEDIA_LIST_CACHE_TTL_SECONDS,
   RANDOM_TOP_CACHE_KEY,
@@ -23,6 +24,7 @@ import {
 import { MediaDetailsDto } from '../dto/response/media-details-response.dto';
 import { emptyMediaDetails } from '../lib/media-details';
 import { pickRandom } from '../lib/pick-random';
+import { contentBlockedException } from '@/shared/exceptions/moderation.exceptions';
 
 @Injectable()
 export class MediaService {
@@ -54,6 +56,22 @@ export class MediaService {
     });
   }
 
+  private mediaBlockedException() {
+    return contentBlockedException(
+      "This title was blocked by moderators and can't be added again",
+    );
+  }
+
+  private async cached<T>(key: string, loader: () => Promise<T>) {
+    const version = await this.cache.getVersion(MEDIA_CACHE_VERSION_KEY);
+
+    return this.cache.getOrSet(
+      `${key}:${version}`,
+      MEDIA_LIST_CACHE_TTL_SECONDS,
+      loader,
+    );
+  }
+
   public async getById(id: string) {
     const media = await this.mediaRepository.findById(id);
     if (!media) throw new NotFoundException('Media not found');
@@ -78,10 +96,8 @@ export class MediaService {
 
   // * the pool is cached, the pick is not: every visit gets its own posters
   public async getRandomTop() {
-    const pool = await this.cache.getOrSet(
-      RANDOM_TOP_CACHE_KEY,
-      MEDIA_LIST_CACHE_TTL_SECONDS,
-      () => this.mediaRepository.findTopWithPoster(RANDOM_TOP_POOL_SIZE),
+    const pool = await this.cached(RANDOM_TOP_CACHE_KEY, () =>
+      this.mediaRepository.findTopWithPoster(RANDOM_TOP_POOL_SIZE),
     );
 
     return pickRandom(pool, RANDOM_TOP_COUNT);
@@ -101,6 +117,7 @@ export class MediaService {
     const provider = this.getProvider(dto.type);
     const existingMedia = await this.mediaRepository.findMediaByExternalId(dto);
 
+    if (existingMedia?.hiddenAt) throw this.mediaBlockedException();
     if (existingMedia) throw this.mediaExistsException(existingMedia.id);
 
     const mediaExternalData = await provider.getById(dto.externalId);
@@ -114,6 +131,7 @@ export class MediaService {
       // * someone added the same media between our check and create
       if (isUniqueViolation(e)) {
         const media = await this.mediaRepository.findMediaByExternalId(dto);
+        if (media?.hiddenAt) throw this.mediaBlockedException();
         throw this.mediaExistsException(media?.id);
       }
       throw e;
@@ -125,11 +143,7 @@ export class MediaService {
     // * fill redis with keys nobody asks for again
     if (query.search) return this.loadList(query);
 
-    return this.cache.getOrSet(
-      this.getListCacheKey(query),
-      MEDIA_LIST_CACHE_TTL_SECONDS,
-      () => this.loadList(query),
-    );
+    return this.cached(this.getListCacheKey(query), () => this.loadList(query));
   }
 
   // * a fixed field order: the same query always gives the same key

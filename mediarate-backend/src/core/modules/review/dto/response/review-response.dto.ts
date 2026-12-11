@@ -1,4 +1,5 @@
 import { MediaType } from '@/generated/prisma/enums';
+import { ReactionsResponseDto } from '@/shared/dto/reactions-response.dto';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ReviewAuthorDto {
@@ -7,7 +8,7 @@ export class ReviewAuthorDto {
   @ApiProperty({ type: String, nullable: true }) avatarUrl: string | null;
 }
 
-export class ReviewResponseDto {
+export class ReviewResponseDto extends ReactionsResponseDto {
   @ApiProperty() id: string;
   @ApiProperty() rating: number;
   @ApiProperty({ type: String, nullable: true }) title: string | null;
@@ -30,6 +31,11 @@ export class ReviewListResponseDto {
 export class MyReviewResponseDto {
   @ApiProperty({ type: ReviewResponseDto, nullable: true })
   review: ReviewResponseDto | null;
+  @ApiProperty({
+    description:
+      'Moderators have hidden your review: it can not be edited or recreated',
+  })
+  isBlocked: boolean;
 }
 
 export class ReviewMediaDto {

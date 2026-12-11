@@ -30,6 +30,11 @@ export function UserDropdown({ user }: UserDropdownProps) {
           <DropdownMenuItem asChild>
             <Link href={ROUTES.profile(user.username)}>Profile</Link>
           </DropdownMenuItem>
+          {user.role === "ADMIN" && (
+            <DropdownMenuItem asChild>
+              <Link href={ROUTES.admin()}>Admin</Link>
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onSelect={() => logout()} disabled={isPending}>
             Log out
           </DropdownMenuItem>

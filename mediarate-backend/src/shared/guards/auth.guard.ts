@@ -1,4 +1,6 @@
+import { BanService } from '@/core/modules/ban/ban.service';
 import { MyJwtService } from '@/core/modules/jwt/my-jwt.service';
+import { bannedSessionException } from '@/shared/exceptions/moderation.exceptions';
 import {
   CanActivate,
   ExecutionContext,
@@ -9,7 +11,10 @@ import { Request } from 'express';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
-  public constructor(private readonly myJwtService: MyJwtService) {}
+  public constructor(
+    private readonly myJwtService: MyJwtService,
+    private readonly banService: BanService,
+  ) {}
 
   public async canActivate(context: ExecutionContext) {
     const req = context.switchToHttp().getRequest<Request>();
@@ -22,6 +27,11 @@ export class AuthGuard implements CanActivate {
     const payload = await this.myJwtService.verify('access', token);
     if (!payload) {
       throw new UnauthorizedException('Invalid token');
+    }
+
+    // * the token stays valid for 15 minutes, a ban must work right away
+    if (await this.banService.isBanned(payload.userId)) {
+      throw bannedSessionException();
     }
 
     req.user = payload;

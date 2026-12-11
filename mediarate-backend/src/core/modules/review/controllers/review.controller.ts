@@ -1,5 +1,6 @@
 import { UserRole } from '@/generated/prisma/enums';
 import { Auth } from '@/shared/decorators/auth.decorator';
+import { OptionalAuthGuard } from '@/shared/guards/optional-auth.guard';
 import { REVIEW_WRITE_THROTTLE } from '@/shared/const/throttle.const';
 import {
   Body,
@@ -12,6 +13,7 @@ import {
   Put,
   Query,
   Req,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiNoContentResponse, ApiOkResponse } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
@@ -29,13 +31,15 @@ import { ReviewService } from '../review.service';
 export class ReviewController {
   public constructor(private readonly reviewService: ReviewService) {}
 
+  @UseGuards(OptionalAuthGuard)
   @Get()
   @ApiOkResponse({ type: ReviewListResponseDto })
   public async getList(
+    @Req() req: Request,
     @Param('mediaId') mediaId: string,
     @Query() query: GetReviewsQuery,
   ): Promise<ReviewListResponseDto> {
-    return this.reviewService.getListByMedia(mediaId, query);
+    return this.reviewService.getListByMedia(mediaId, query, req.user?.userId);
   }
 
   @Auth()

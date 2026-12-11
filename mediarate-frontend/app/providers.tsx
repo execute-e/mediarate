@@ -1,5 +1,6 @@
 "use client";
 
+import { Realtime } from "@/src/app/providers/realtime/realtime";
 import { ThemeProvider } from "@/src/app/providers/theme-provider/theme-provider";
 import { SidebarProvider } from "@/src/shared/components/ui/sidebar";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -32,6 +33,7 @@ export function Providers({ children }: ProvidersProps) {
   return (
     <StrictMode>
       <QueryClientProvider client={queryClient}>
+        <Realtime />
         {process.env.NODE_ENV === "development" && (
           <ReactQueryDevtools initialIsOpen={false} />
         )}

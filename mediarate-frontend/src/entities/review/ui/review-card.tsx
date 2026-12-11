@@ -90,7 +90,11 @@ export function ReviewCard({
       )}
 
       {/* * empty:hidden: an action that renders nothing (admin-only) must not leave a gap */}
-      {actions && <footer className="flex gap-2 empty:hidden">{actions}</footer>}
+      {actions && (
+        <footer className="flex flex-wrap items-center gap-2 empty:hidden">
+          {actions}
+        </footer>
+      )}
     </article>
   );
 }

@@ -1,20 +1,20 @@
 import { upsertMyReview, UpsertReviewBody } from "@/src/entities/review";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useReviewError } from "./useReviewError";
 import { useSyncAfterReviewChange } from "./useSyncAfterReviewChange";
 
 export function useUpsertReview(mediaId: string) {
   const sync = useSyncAfterReviewChange(mediaId);
+  const onError = useReviewError(mediaId);
 
   const { mutate, isPending } = useMutation({
     mutationFn: (body: UpsertReviewBody) => upsertMyReview(mediaId, body),
     onSuccess: (review) => {
       toast.success("Your review was saved");
-      return sync({ review });
+      return sync({ review, isBlocked: false });
     },
-    onError: (error) => {
-      toast.error(error.message);
-    },
+    onError,
   });
 
   return { mutate, isPending };

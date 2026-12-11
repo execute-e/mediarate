@@ -7,5 +7,10 @@ export function useMyReview(mediaId: string, enabled: boolean) {
     enabled,
   });
 
-  return { review: data?.review, isLoading, error };
+  return {
+    review: data?.review,
+    isBlocked: !!data?.isBlocked,
+    isLoading,
+    error,
+  };
 }

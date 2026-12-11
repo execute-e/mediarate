@@ -6,6 +6,7 @@ import { MEDIA_PUBLIC_SELECT, MEDIA_SORT_ORDER_BY } from './const/media.const';
 import { GetMediaListQuery } from './dto/request/get-media-list.dto';
 import { ExternalMediaWithDetails } from './types/media.types';
 import { MediaDetailsDto } from './dto/response/media-details-response.dto';
+import { VISIBLE_MEDIA } from '@/shared/lib/visibility';
 
 type ExternalMediaData = Pick<
   ExternalMediaWithDetails,
@@ -28,6 +29,7 @@ export class MediaRepository {
   public findByTitle(title: string) {
     return this.prisma.media.findMany({
       where: {
+        ...VISIBLE_MEDIA,
         title: { contains: title, mode: 'insensitive' },
       },
       select: MEDIA_PUBLIC_SELECT,
@@ -39,7 +41,7 @@ export class MediaRepository {
   // * every type competes together; entries without a poster are useless here
   public findTopWithPoster(limit: number) {
     return this.prisma.media.findMany({
-      where: { imageUrl: { not: null } },
+      where: { ...VISIBLE_MEDIA, imageUrl: { not: null } },
       select: MEDIA_PUBLIC_SELECT,
       orderBy: [...MEDIA_SORT_ORDER_BY.rating, { id: 'asc' }],
       take: limit,
@@ -48,11 +50,12 @@ export class MediaRepository {
 
   public findById(id: string) {
     return this.prisma.media.findUnique({
-      where: { id },
+      where: { id, ...VISIBLE_MEDIA },
       select: MEDIA_PUBLIC_SELECT,
     });
   }
 
+  // * hidden ones too: they must not be added a second time
   public findMediaByExternalId(dto: SuggestMediaDto) {
     const { externalId, platform, type } = dto;
 
@@ -65,7 +68,7 @@ export class MediaRepository {
 
   public findDetails(id: string) {
     return this.prisma.media.findUnique({
-      where: { id },
+      where: { id, ...VISIBLE_MEDIA },
       select: { type: true, externalId: true, details: true },
     });
   }
@@ -141,6 +144,7 @@ export class MediaRepository {
     const hasYearFilter = yearFrom !== undefined || yearTo !== undefined;
 
     const where: Prisma.MediaWhereInput = {
+      ...VISIBLE_MEDIA,
       type,
       ...(search && { title: { contains: search, mode: 'insensitive' } }),
       ...(hasYearFilter && {

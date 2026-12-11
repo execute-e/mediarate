@@ -1,7 +1,13 @@
 "use client";
 
 import { useSession } from "@/src/entities/session";
-import { UserAvatar, UserProfile } from "@/src/entities/user";
+import {
+  ActiveUserProfile,
+  FollowKind,
+  UserAvatar,
+} from "@/src/entities/user";
+import { FollowButton } from "@/src/features/follow-user";
+import { ReportButton } from "@/src/features/report";
 import { Typography } from "@/src/shared/components/typography";
 import { Button } from "@/src/shared/components/ui/button";
 import Image from "next/image";
@@ -15,11 +21,13 @@ import {
 import { UserReviews } from "@/src/widgets/user-reviews";
 import { UserStatuses } from "@/src/widgets/user-statuses";
 import { UserLists } from "@/src/widgets/user-lists";
+import { UserFavorites } from "@/src/widgets/user-favorites";
 import { EditProfileDialog } from "./edit-profile-dialog";
+import { FollowListDialog } from "./follow-list-dialog";
 
 interface ProfilePageProps {
   // * loaded on the server by the route page
-  profile: UserProfile;
+  profile: ActiveUserProfile;
 }
 
 export function ProfilePage({ profile }: ProfilePageProps) {
@@ -27,6 +35,15 @@ export function ProfilePage({ profile }: ProfilePageProps) {
 
   const session = useSession();
   const isOwner = profile.id === session?.id;
+
+  const [followList, setFollowList] = useState<FollowKind | null>(null);
+  // * what the follow button was just switched to, ahead of the server
+  const [followOverride, setFollowOverride] = useState<boolean | null>(null);
+  const isFollowing = followOverride ?? profile.isFollowedByMe;
+  const followersCount =
+    profile.followersCount +
+    Number(isFollowing) -
+    Number(profile.isFollowedByMe);
 
   return (
     <div className="mt-5">
@@ -54,12 +71,53 @@ export function ProfilePage({ profile }: ProfilePageProps) {
             <Typography variant={"h2"}>{profile.displayName}</Typography>
             <Typography variant={"p"}>{`@${profile.username}`}</Typography>
           </div>
-          {isOwner && (
+          {isOwner ? (
             <Button variant={"outline"} onClick={() => setEditModalOpen(true)}>
               Edit profile
             </Button>
+          ) : (
+            <div className="flex items-center gap-2">
+              <FollowButton
+                username={profile.username}
+                isFollowing={isFollowing}
+                onChange={setFollowOverride}
+              />
+              <ReportButton
+                targetType="USER"
+                targetId={profile.id}
+                ownerUsername={profile.username}
+              />
+            </div>
           )}
         </div>
+      </div>
+      <div className="mt-4 ml-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground sm:ml-10">
+        <span>
+          Rating{" "}
+          <span className="font-semibold text-foreground tabular-nums">
+            {profile.rating}
+          </span>
+        </span>
+        <button
+          type="button"
+          className="hover:text-foreground"
+          onClick={() => setFollowList("followers")}
+        >
+          <span className="font-semibold text-foreground tabular-nums">
+            {followersCount}
+          </span>{" "}
+          {followersCount === 1 ? "follower" : "followers"}
+        </button>
+        <button
+          type="button"
+          className="hover:text-foreground"
+          onClick={() => setFollowList("following")}
+        >
+          <span className="font-semibold text-foreground tabular-nums">
+            {profile.followingCount}
+          </span>{" "}
+          following
+        </button>
       </div>
       <div className="mt-10">
         <Tabs defaultValue="reviews">
@@ -67,6 +125,7 @@ export function ProfilePage({ profile }: ProfilePageProps) {
             <TabsTrigger value="reviews">Reviews</TabsTrigger>
             <TabsTrigger value="statuses">Statuses</TabsTrigger>
             <TabsTrigger value="lists">Lists</TabsTrigger>
+            {isOwner && <TabsTrigger value="favorites">Favorites</TabsTrigger>}
           </TabsList>
           <TabsContent value="reviews" className="mt-4">
             <UserReviews username={profile.username} />
@@ -77,8 +136,18 @@ export function ProfilePage({ profile }: ProfilePageProps) {
           <TabsContent value="lists" className="mt-4">
             <UserLists username={profile.username} isOwner={isOwner} />
           </TabsContent>
+          {isOwner && (
+            <TabsContent value="favorites" className="mt-4">
+              <UserFavorites userId={profile.id} />
+            </TabsContent>
+          )}
         </Tabs>
       </div>
+      <FollowListDialog
+        username={profile.username}
+        kind={followList}
+        onClose={() => setFollowList(null)}
+      />
       <EditProfileDialog
         open={isEditModalOpen}
         onOpenChange={setEditModalOpen}

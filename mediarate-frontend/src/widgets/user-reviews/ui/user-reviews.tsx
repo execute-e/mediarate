@@ -2,6 +2,8 @@
 
 import { ReviewWithMediaCard, useUserReviews } from "@/src/entities/review";
 import { AdminDeleteReviewButton } from "@/src/features/moderate-review";
+import { ReactionButtons } from "@/src/features/react-to-content";
+import { ReportButton } from "@/src/features/report";
 import { Typography } from "@/src/shared/components/typography";
 import { Button } from "@/src/shared/components/ui/button";
 import { Skeleton } from "@/src/shared/components/ui/skeleton";
@@ -53,11 +55,25 @@ export function UserReviews({ username }: UserReviewsProps) {
               review={review}
               showAuthor={false}
               actions={
-                <AdminDeleteReviewButton
-                  mediaId={review.media.id}
-                  reviewId={review.id}
-                  authorUsername={review.user.username}
-                />
+                <>
+                  {review.content && (
+                    <ReactionButtons
+                      target="review"
+                      item={review}
+                      ownerUsername={review.user.username}
+                    />
+                  )}
+                  <ReportButton
+                    targetType="REVIEW"
+                    targetId={review.id}
+                    ownerUsername={review.user.username}
+                  />
+                  <AdminDeleteReviewButton
+                    mediaId={review.media.id}
+                    reviewId={review.id}
+                    authorUsername={review.user.username}
+                  />
+                </>
               }
             />
           ))

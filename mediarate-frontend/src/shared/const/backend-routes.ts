@@ -16,6 +16,39 @@ export const BACKEND_ROUTES = {
   updateAvatar: () => "user/avatar",
   updateBanner: () => "user/banner",
 
+  // * follows
+  follow: (username: string) =>
+    `user/profile/${encodeURIComponent(username)}/follow`,
+  follows: (
+    username: string,
+    kind: "followers" | "following",
+    query: Parameters<typeof toSearchParams>[0],
+  ) =>
+    `user/profile/${encodeURIComponent(username)}/${kind}?${toSearchParams(query)}`,
+
+  // * reactions: likes and favorites
+  reviewReaction: (reviewId: string, reaction: "like" | "favorite") =>
+    `reviews/${encodeURIComponent(reviewId)}/${reaction}`,
+  listReaction: (listId: string, reaction: "like" | "favorite") =>
+    `lists/${encodeURIComponent(listId)}/${reaction}`,
+  favoriteReviews: (query: Parameters<typeof toSearchParams>[0]) =>
+    `reviews/favorites?${toSearchParams(query)}`,
+  favoriteLists: (query: Parameters<typeof toSearchParams>[0]) =>
+    `lists/favorites?${toSearchParams(query)}`,
+
+  // * moderation
+  createReport: () => "reports",
+  createAppeal: () => "appeals",
+  createBanAppeal: () => "appeals/ban",
+
+  // * notifications
+  notifications: (query: Parameters<typeof toSearchParams>[0]) =>
+    `notifications?${toSearchParams(query)}`,
+  unreadNotificationsCount: () => "notifications/unread-count",
+  readNotification: (id: string) =>
+    `notifications/${encodeURIComponent(id)}/read`,
+  readAllNotifications: () => "notifications/read-all",
+
   // * media
   searchMediaByTitle: (searchQuery: string) =>
     `media/search-by-title?${new URLSearchParams({ searchQuery })}`,
@@ -56,4 +89,26 @@ export const BACKEND_ROUTES = {
     `lists/${encodeURIComponent(id)}/items?${toSearchParams(query)}`,
   listItem: (id: string, mediaId: string) =>
     `lists/${encodeURIComponent(id)}/items/${encodeURIComponent(mediaId)}`,
+
+  // * admin
+  adminReports: (query: Parameters<typeof toSearchParams>[0]) =>
+    `admin/reports?${toSearchParams(query)}`,
+  adminTargets: (type: string, query: Parameters<typeof toSearchParams>[0]) =>
+    `admin/targets/${type}?${toSearchParams(query)}`,
+  adminTarget: (type: string, id: string) =>
+    `admin/targets/${type}/${encodeURIComponent(id)}`,
+  adminTargetReports: (
+    type: string,
+    id: string,
+    query: Parameters<typeof toSearchParams>[0],
+  ) =>
+    `admin/targets/${type}/${encodeURIComponent(id)}/reports?${toSearchParams(query)}`,
+  adminRejectAllReports: (type: string, id: string) =>
+    `admin/targets/${type}/${encodeURIComponent(id)}/reject-all`,
+  adminResolveReport: (id: string, action: "accept" | "reject") =>
+    `admin/reports/${encodeURIComponent(id)}/${action}`,
+  adminAppeals: (query: Parameters<typeof toSearchParams>[0]) =>
+    `admin/appeals?${toSearchParams(query)}`,
+  adminResolveAppeal: (id: string, action: "approve" | "reject") =>
+    `admin/appeals/${encodeURIComponent(id)}/${action}`,
 };

@@ -1,4 +1,4 @@
-import { getProfile } from "@/src/entities/user";
+import { getProfile, isActiveProfile } from "@/src/entities/user";
 import { ApiError } from "@/src/shared/api/lib/api-error";
 import { ROUTES } from "@/src/shared/const/routes";
 import {
@@ -6,7 +6,7 @@ import {
   DEFAULT_OG_IMAGE,
   SITE_NAME,
 } from "@/src/shared/const/site";
-import { ProfilePage } from "@/src/views/profile-page";
+import { BannedProfile, ProfilePage } from "@/src/views/profile-page";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -27,6 +27,10 @@ export async function generateMetadata({
 }: PageProps<"/user/[username]">): Promise<Metadata> {
   const { username } = await params;
   const profile = await loadProfile(username);
+
+  if (!isActiveProfile(profile)) {
+    return { title: `@${profile.username}`, robots: { index: false } };
+  }
 
   const title = `${profile.displayName} (@${profile.username})`;
   const description = `Ratings and reviews by ${profile.displayName} on ${SITE_NAME}.`;
@@ -57,5 +61,10 @@ export default async function ProfileRoutePage({
   const { username } = await params;
   const profile = await loadProfile(username);
 
-  return <ProfilePage profile={profile} />;
+  if (!isActiveProfile(profile)) {
+    return <BannedProfile username={profile.username} />;
+  }
+
+  // * key: nothing local (like a follow in flight) carries over to another profile
+  return <ProfilePage key={profile.username} profile={profile} />;
 }

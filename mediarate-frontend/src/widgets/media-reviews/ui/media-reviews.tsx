@@ -4,6 +4,8 @@ import { ReviewCard, useMediaReviews } from "@/src/entities/review";
 import { useSession } from "@/src/entities/session";
 import { UserAvatar } from "@/src/entities/user";
 import { AdminDeleteReviewButton } from "@/src/features/moderate-review";
+import { ReactionButtons } from "@/src/features/react-to-content";
+import { ReportButton } from "@/src/features/report";
 import { MyReview } from "@/src/features/review-media";
 import { Typography } from "@/src/shared/components/typography";
 import { Button } from "@/src/shared/components/ui/button";
@@ -37,7 +39,18 @@ export function MediaReviews({ mediaId }: MediaReviewsProps) {
           <span aria-hidden className="h-5 w-1 rounded-full bg-primary" />
           Your review
         </Typography>
-        <MyReview mediaId={mediaId} />
+        <MyReview
+          mediaId={mediaId}
+          reactions={(review) =>
+            review.content && (
+              <ReactionButtons
+                target="review"
+                item={review}
+                ownerUsername={review.user.username}
+              />
+            )
+          }
+        />
       </div>
 
       <div className="flex flex-col gap-3">
@@ -62,11 +75,25 @@ export function MediaReviews({ mediaId }: MediaReviewsProps) {
                 review={review}
                 avatar={<UserAvatar userData={review.user} />}
                 actions={
-                  <AdminDeleteReviewButton
-                    mediaId={mediaId}
-                    reviewId={review.id}
-                    authorUsername={review.user.username}
-                  />
+                  <>
+                    {review.content && (
+                      <ReactionButtons
+                        target="review"
+                        item={review}
+                        ownerUsername={review.user.username}
+                      />
+                    )}
+                    <ReportButton
+                      targetType="REVIEW"
+                      targetId={review.id}
+                      ownerUsername={review.user.username}
+                    />
+                    <AdminDeleteReviewButton
+                      mediaId={mediaId}
+                      reviewId={review.id}
+                      authorUsername={review.user.username}
+                    />
+                  </>
                 }
               />
             ))

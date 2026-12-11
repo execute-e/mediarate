@@ -9,6 +9,8 @@ import { cookies } from "next/headers";
 import { ACCESS_TOKEN_COOKIE_NAME } from "@/src/shared/api/const/cookies-const";
 import { getSession } from "@/src/entities/session";
 import { ApiError } from "@/src/shared/api/lib/api-error";
+import { ACCOUNT_BANNED_CODE, hasErrorCode } from "@/src/shared/api/lib/ban";
+import { EndBannedSessionOnLoad } from "@/src/app/providers/realtime/end-banned-session-on-load";
 import {
   BASE_OPEN_GRAPH,
   getSiteUrl,
@@ -46,22 +48,26 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function loadSession() {
   try {
-    return { userData: await getSession(), rateLimited: false };
+    return { userData: await getSession(), rateLimited: false, banned: false };
   } catch (e) {
     if (e instanceof ApiError && e.status === 429) {
-      return { userData: null, rateLimited: true };
+      return { userData: null, rateLimited: true, banned: false };
+    }
+
+    if (hasErrorCode(e, ACCOUNT_BANNED_CODE)) {
+      return { userData: null, rateLimited: false, banned: true };
     }
 
     if (!(e instanceof ApiError && e.status === 401)) {
       console.error("Failed to load session:", e);
     }
-    return { userData: null, rateLimited: false };
+    return { userData: null, rateLimited: false, banned: false };
   }
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const accessToken = (await cookies()).get(ACCESS_TOKEN_COOKIE_NAME)?.value;
-  const { userData, rateLimited } = await loadSession();
+  const { userData, rateLimited, banned } = await loadSession();
 
   return (
     <html
@@ -84,7 +90,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col">
         <div id="root">
-          <AccessTokenSync token={accessToken} />
+          <AccessTokenSync token={banned ? null : accessToken} />
+          {banned && <EndBannedSessionOnLoad />}
           <Providers>
             <AppPageLayout userData={userData} rateLimited={rateLimited}>
               {children}

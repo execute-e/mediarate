@@ -1,4 +1,7 @@
-import { LIST_WRITE_THROTTLE } from '@/shared/const/throttle.const';
+import {
+  LIST_WRITE_THROTTLE,
+  SOCIAL_WRITE_THROTTLE,
+} from '@/shared/const/throttle.const';
 import { Auth } from '@/shared/decorators/auth.decorator';
 import { OptionalAuthGuard } from '@/shared/guards/optional-auth.guard';
 import {
@@ -40,12 +43,14 @@ import { UserListService } from '../user-list.service';
 export class UserListController {
   public constructor(private readonly listService: UserListService) {}
 
+  @UseGuards(OptionalAuthGuard)
   @Get()
   @ApiOkResponse({ type: UserListListResponseDto })
   public async getPublic(
+    @Req() req: Request,
     @Query() query: GetUserListsQuery,
   ): Promise<UserListListResponseDto> {
-    return this.listService.getPublic(query);
+    return this.listService.getPublic(query, req.user?.userId);
   }
 
   // * must stay above ':id', otherwise that route would catch it
@@ -59,13 +64,27 @@ export class UserListController {
     return this.listService.getMine(req.user.userId, query.mediaId);
   }
 
+  // * only your own: there is no way to read someone else's favorites.
+  // * also above ':id'
+  @Auth()
+  @Get('favorites')
+  @ApiOkResponse({ type: UserListListResponseDto })
+  public async getFavorites(
+    @Req() req: Request,
+    @Query() query: GetUserListsQuery,
+  ): Promise<UserListListResponseDto> {
+    return this.listService.getFavorites(req.user.userId, query);
+  }
+
+  @UseGuards(OptionalAuthGuard)
   @Get('user/:username')
   @ApiOkResponse({ type: UserListListResponseDto })
   public async getPublicByUser(
+    @Req() req: Request,
     @Param('username') username: string,
     @Query() query: GetUserListsQuery,
   ): Promise<UserListListResponseDto> {
-    return this.listService.getPublicByUser(username, query);
+    return this.listService.getPublicByUser(username, query, req.user?.userId);
   }
 
   @UseGuards(OptionalAuthGuard)
@@ -148,5 +167,53 @@ export class UserListController {
     @Param('mediaId') mediaId: string,
   ): Promise<void> {
     await this.listService.removeItem(id, req.user.userId, mediaId);
+  }
+
+  @Auth()
+  @Throttle(SOCIAL_WRITE_THROTTLE)
+  @Put(':id/like')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
+  public async addLike(
+    @Req() req: Request,
+    @Param('id') id: string,
+  ): Promise<void> {
+    await this.listService.addReaction('like', req.user.userId, id);
+  }
+
+  @Auth()
+  @Throttle(SOCIAL_WRITE_THROTTLE)
+  @Delete(':id/like')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
+  public async removeLike(
+    @Req() req: Request,
+    @Param('id') id: string,
+  ): Promise<void> {
+    await this.listService.removeReaction('like', req.user.userId, id);
+  }
+
+  @Auth()
+  @Throttle(SOCIAL_WRITE_THROTTLE)
+  @Put(':id/favorite')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
+  public async addFavorite(
+    @Req() req: Request,
+    @Param('id') id: string,
+  ): Promise<void> {
+    await this.listService.addReaction('favorite', req.user.userId, id);
+  }
+
+  @Auth()
+  @Throttle(SOCIAL_WRITE_THROTTLE)
+  @Delete(':id/favorite')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
+  public async removeFavorite(
+    @Req() req: Request,
+    @Param('id') id: string,
+  ): Promise<void> {
+    await this.listService.removeReaction('favorite', req.user.userId, id);
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { LoginForm } from "@/src/features/login";
+import { BanNotice } from "@/src/features/appeal";
+import { BannedLogin, LoginForm } from "@/src/features/login";
 import { RegisteredUser, RegisterForm } from "@/src/features/register";
 import { CheckEmailNotice } from "@/src/features/verify-email";
 import { Typography } from "@/src/shared/components/typography";
@@ -28,9 +29,26 @@ function isAuthTab(value: string): value is AuthTab {
 // * right after the signup (email known) or after a login attempt (only username)
 type Unconfirmed = Pick<RegisteredUser, "username"> & { email?: string };
 
-export function AuthWidget() {
+interface AuthWidgetProps {
+  // * got here because the account was blocked while logged in
+  wasBlocked?: boolean;
+}
+
+export function AuthWidget({ wasBlocked = false }: AuthWidgetProps) {
   const [tab, setTab] = useState<AuthTab>("login");
   const [unconfirmed, setUnconfirmed] = useState<Unconfirmed | null>(null);
+
+  const [banned, setBanned] = useState<BannedLogin | null>(null);
+
+  if (banned) {
+    return (
+      <Card className="w-full max-w-md">
+        <CardContent>
+          <BanNotice {...banned} onBack={() => setBanned(null)} />
+        </CardContent>
+      </Card>
+    );
+  }
 
   if (unconfirmed) {
     return (
@@ -57,7 +75,16 @@ export function AuthWidget() {
       <CardHeader>
         <Typography variant={"h2"}>{TITLES[tab]}</Typography>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-col gap-4">
+        {wasBlocked && (
+          <div
+            role="alert"
+            className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm"
+          >
+            Your account has been blocked. Log in to see the reason or to
+            appeal.
+          </div>
+        )}
         <Tabs
           value={tab}
           onValueChange={(value) => isAuthTab(value) && setTab(value)}
@@ -69,6 +96,7 @@ export function AuthWidget() {
           <TabsContent value="login">
             <LoginForm
               onUnverified={(username) => setUnconfirmed({ username })}
+              onBanned={setBanned}
             />
           </TabsContent>
           <TabsContent value="register">

@@ -5,10 +5,11 @@ import { useAuthStore } from "../../auth";
 import { ROUTES } from "../../const/routes";
 import { ACCESS_TOKEN_COOKIE_NAME } from "../const/cookies-const";
 import { getProxyHeader } from "../lib/proxy-headers";
+import { endBannedSession } from "../lib/end-banned-session";
 
 let refreshPromise: Promise<string | null> | null = null;
 
-function refreshAccessToken() {
+export function refreshAccessToken() {
   refreshPromise ??= nextApi
     .post<{ accessToken: string }>(ROUTES.apiRefresh())
     .then(({ accessToken }) => {
@@ -38,6 +39,7 @@ export const nestApi = createApi(baseUrl, {
     }
     return useAuthStore.getState().accessToken;
   },
+  onBanned: () => void endBannedSession(),
   onUnauthorized: () =>
     typeof window === "undefined" ? null : refreshAccessToken(),
   getHeaders: async () => {

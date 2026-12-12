@@ -147,7 +147,7 @@ pnpm test:int      # integration tests
 - [x] Search & filters
 - [x] Tests
 - [x] Deployment
-- [ ] Other types of media (books, comics)
+- [x] Other types of media (books, comics)
 
 ## License
 

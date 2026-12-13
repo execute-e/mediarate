@@ -1,6 +1,7 @@
 import { login, useSessionActions } from "@/src/entities/session";
 import { ApiError } from "@/src/shared/api/lib/api-error";
 import { BanInfo, getBanInfo } from "@/src/shared/api/lib/ban";
+import { trackEvent } from "@/src/shared/lib/analytics";
 import { ROUTES } from "@/src/shared/const/routes";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
@@ -21,6 +22,7 @@ export function useLogin({ onUnverified, onBanned }: UseLoginParams) {
   const { mutate, isPending, error } = useMutation({
     mutationFn: login,
     onSuccess: (user) => {
+      trackEvent("login");
       setSession(user);
       router.push(ROUTES.home());
     },

@@ -6,6 +6,7 @@ import { Providers } from "./providers";
 import { AppPageLayout } from "./app-layout";
 import { AccessTokenSync } from "@/src/app/providers/access-token-sync/access-token-sync";
 import { cookies } from "next/headers";
+import Script from "next/script";
 import { ACCESS_TOKEN_COOKIE_NAME } from "@/src/shared/api/const/cookies-const";
 import { getSession } from "@/src/entities/session";
 import { ApiError } from "@/src/shared/api/lib/api-error";
@@ -89,6 +90,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         )}
       </head>
       <body className="min-h-full flex flex-col">
+        {/* * Umami is optional: without both variables nothing is loaded */}
+        {process.env.UMAMI_SCRIPT_URL && process.env.UMAMI_WEBSITE_ID && (
+          <Script
+            src={process.env.UMAMI_SCRIPT_URL}
+            data-website-id={process.env.UMAMI_WEBSITE_ID}
+            strategy="afterInteractive"
+          />
+        )}
         <div id="root">
           <AccessTokenSync token={banned ? null : accessToken} />
           {banned && <EndBannedSessionOnLoad />}

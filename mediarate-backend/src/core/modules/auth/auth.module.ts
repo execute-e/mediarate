@@ -1,3 +1,4 @@
+import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { AuthController } from './auth.controller';
 import { AuthService } from './services/auth.service';
@@ -10,9 +11,20 @@ import { MailModule } from '../mail/mail.module';
 import { EmailVerificationService } from './services/email-verification.service';
 import { SignupCleanupService } from './services/signup-cleanup.service';
 import { PasswordResetService } from './services/password-reset.service';
+import { AUTH_CLEANUP_JOB_OPTIONS, AUTH_CLEANUP_QUEUE } from './const/tokens';
+import { AuthCleanupProcessor } from './jobs/auth-cleanup.processor';
+import { AuthCleanupScheduler } from './jobs/auth-cleanup.scheduler';
 
 @Module({
-  imports: [MyJwtModule, UserModule, MailModule],
+  imports: [
+    MyJwtModule,
+    UserModule,
+    MailModule,
+    BullModule.registerQueue({
+      name: AUTH_CLEANUP_QUEUE,
+      defaultJobOptions: AUTH_CLEANUP_JOB_OPTIONS,
+    }),
+  ],
   controllers: [AuthController],
   providers: [
     AuthRepository,
@@ -21,6 +33,8 @@ import { PasswordResetService } from './services/password-reset.service';
     RefreshTokenService,
     EmailVerificationService,
     SignupCleanupService,
+    AuthCleanupProcessor,
+    AuthCleanupScheduler,
     PasswordResetService,
   ],
   exports: [AuthService],

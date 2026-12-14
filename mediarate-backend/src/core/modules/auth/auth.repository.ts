@@ -43,6 +43,12 @@ export class AuthRepository {
     return this.prisma.refreshToken.deleteMany({ where: { token } });
   }
 
+  public deleteExpiredRefreshTokens() {
+    return this.prisma.refreshToken.deleteMany({
+      where: { expiresAt: { lt: new Date() } },
+    });
+  }
+
   // * ends every session of the user, e.g. after the password is changed
   public deleteUserRefreshTokens(userId: string) {
     return this.prisma.refreshToken.deleteMany({ where: { userId } });

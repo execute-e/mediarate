@@ -1,3 +1,5 @@
+import { JobsOptions } from 'bullmq';
+
 export const ACCESS_TOKEN_EXPIRES_AT = 15 * 60 * 1000;
 export const REFRESH_TOKEN_EXPIRES_AT = 30 * 24 * 60 * 60 * 1000;
 
@@ -15,3 +17,14 @@ export const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
 
 // * a new email of each kind at most once a minute per account, so the forms can't flood a mailbox
 export const EMAIL_RESEND_COOLDOWN_MS = 60 * 1000;
+
+export const AUTH_CLEANUP_QUEUE = 'auth-cleanup';
+export const AUTH_CLEANUP_SCHEDULER_ID = 'delete-stale-auth-data';
+export const AUTH_CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
+
+export const AUTH_CLEANUP_JOB_OPTIONS: JobsOptions = {
+  // * no retries: whatever is left is deleted by the next run
+  attempts: 1,
+  removeOnComplete: true,
+  removeOnFail: { age: 7 * 24 * 60 * 60 },
+};
